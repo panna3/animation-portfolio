@@ -1,0 +1,199 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style></head><body>
+<title>ポメのIQパズル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* 1問ずつ、カードの中で解いていく。答えたら理由が出る */
+:root{
+  --bg:#eef3f7; --card:#ffffff; --ink:#2b2a33; --muted:#6b6f7d; --line:#d6dde6;
+  --accent:#e2705a; --good:#3c9a6a; --bad:#d64545; --goodbg:#dff3e7; --badbg:#fbe1e1;
+  --fur:#fffdf8; --fur-line:#8b8178; --cream:#f3d9a8; --brown:#b07a4f;
+  --font:"M PLUS Rounded 1c",system-ui,"Hiragino Maru Gothic ProN",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c2028; --card:#272c36; --ink:#eef0f4; --muted:#a3a9b6; --line:#3a4150;
+  --accent:#f08a74; --good:#5cc08b; --bad:#f07070; --goodbg:#1f3a2c; --badbg:#432528; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c2028; --card:#272c36; --ink:#eef0f4; --muted:#a3a9b6; --line:#3a4150;
+  --accent:#f08a74; --good:#5cc08b; --bad:#f07070; --goodbg:#1f3a2c; --badbg:#432528; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:1.5rem;font-weight:800}
+.chip{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 0 0 2px var(--line) inset;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.kind{color:var(--muted);font-size:.85rem;font-weight:800;letter-spacing:.04em}
+.q{font-size:1.15rem;font-weight:800;margin:0;text-wrap:balance}
+.seq{display:flex;flex-wrap:wrap;gap:8px;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.seq span{background:var(--bg);border-radius:10px;padding:6px 12px;min-width:2.2em;text-align:center}
+.seq .hole{color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px;width:100%;align-self:center}
+.cell{aspect-ratio:1;max-width:100%;background:var(--bg);border-radius:10px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:4px;font-size:1.8rem;font-weight:800}
+.cell.hole{color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.dog{width:30%;height:auto}
+.dog.big{width:70%}
+.dog.zs{width:30%}.dog.zm{width:55%}.dog.zl{width:85%}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:90%;aspect-ratio:1;max-width:100%}
+.mini i{background:var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center}
+.mini .dog{width:100%}
+.choice .mini{width:56px}
+.choice .dog.zs{width:18%}.choice .dog.zm{width:30%}.choice .dog.zl{width:46%}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choice{font:inherit;font-size:1.2rem;font-weight:800;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 8px;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;min-height:64px}
+.choice:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.choice.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.choice.ok{background:var(--goodbg);border-color:var(--good)}
+.choice.ng{background:var(--badbg);border-color:var(--bad)}
+.choice .dog{width:26%}
+.result{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px}
+.result.ok{background:var(--goodbg)} .result.ng{background:var(--badbg)}
+.result svg{width:64px;flex:0 0 64px}
+.result p{margin:0;line-height:1.6}
+.result b{display:block;font-size:1.1rem}
+.next[disabled]{opacity:.4;cursor:default}
+#after{display:flex;flex-direction:column;gap:12px}
+.next{font:inherit;font-weight:800;font-size:1.05rem;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:12px;cursor:pointer}
+.next:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hop{animation:hop .45s ease}
+@keyframes hop{35%{transform:scale(1.15) translateY(-6%)}}
+@media (prefers-reduced-motion:reduce){.hop{animation:none}.bar i{transition:none}}
+.end{text-align:center;align-items:center}
+.hrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.modebtn{font:inherit;font-weight:800;color:var(--accent);cursor:pointer;border:0}
+.note{margin:0;color:var(--muted);font-size:.85rem}
+.end .big{font-size:2.4rem;font-weight:800;color:var(--accent)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="body" viewBox="0 0 40 40">
+      <path d="M8.5 15 L11 3.5 L18 11 Z M31.5 15 L29 3.5 L22 11 Z" fill="currentColor" stroke="var(--fur-line)" stroke-width="1.4" stroke-linejoin="round"/>
+      <g fill="currentColor" stroke="var(--fur-line)" stroke-width="1.4">
+        <circle cx="34" cy="22" r="4.6"/><circle cx="32.1" cy="29" r="4.6"/><circle cx="27" cy="34.1" r="4.6"/><circle cx="20" cy="36" r="4.6"/>
+        <circle cx="13" cy="34.1" r="4.6"/><circle cx="7.9" cy="29" r="4.6"/><circle cx="6" cy="22" r="4.6"/><circle cx="7.9" cy="15" r="4.6"/>
+        <circle cx="13" cy="9.9" r="4.6"/><circle cx="20" cy="8" r="4.6"/><circle cx="27" cy="9.9" r="4.6"/><circle cx="32.1" cy="15" r="4.6"/>
+      </g>
+      <circle cx="20" cy="22" r="14" fill="currentColor"/>
+    </symbol>
+    <symbol id="dog" viewBox="0 0 40 40">
+      <use href="#body"/>
+      <circle cx="15" cy="20.5" r="2" fill="#2b2420"/><circle cx="25" cy="20.5" r="2" fill="#2b2420"/>
+      <ellipse cx="20" cy="25.5" rx="2.2" ry="1.6" fill="#2b2420"/>
+      <path d="M17.5 28.2 Q20 30.2 22.5 28.2" fill="none" stroke="#2b2420" stroke-width="1.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="smile" viewBox="0 0 40 40">
+      <use href="#body"/>
+      <path d="M12.6 21 Q15 18 17.4 21 M22.6 21 Q25 18 27.4 21" fill="none" stroke="#2b2420" stroke-width="1.6" stroke-linecap="round"/>
+      <ellipse cx="11.5" cy="25" rx="2.4" ry="1.5" fill="#f4a3a8" opacity=".8"/><ellipse cx="28.5" cy="25" rx="2.4" ry="1.5" fill="#f4a3a8" opacity=".8"/>
+      <ellipse cx="20" cy="24.6" rx="2.2" ry="1.6" fill="#2b2420"/>
+      <path d="M16.6 27 Q20 32.5 23.4 27 Z" fill="#2b2420"/><path d="M18.2 29.4 Q20 31.6 21.8 29.4 Q20 28.6 18.2 29.4 Z" fill="#f08a96"/>
+    </symbol>
+    <symbol id="sad" viewBox="0 0 40 40">
+      <use href="#body"/>
+      <path d="M12.8 19.5 L17 21 M27.2 19.5 L23 21" stroke="#2b2420" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="15" cy="22" r="1.7" fill="#2b2420"/><circle cx="25" cy="22" r="1.7" fill="#2b2420"/>
+      <ellipse cx="20" cy="25.8" rx="2.2" ry="1.6" fill="#2b2420"/>
+      <path d="M17.3 30 Q20 28 22.7 30" fill="none" stroke="#2b2420" stroke-width="1.1" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header>
+    <h1>ポメのIQパズル</h1>
+    <span class="hrow"><button class="chip modebtn" id="mode">新しい問題だけ</button><span class="chip" id="score">0 / 0</span></span>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const COL={w:'var(--fur)',c:'var(--cream)',b:'var(--brown)'};
+  const dog=(c='w',cls='')=>`<svg viewBox="0 0 40 40" class="dog ${cls}" style="color:${COL[c]}"><use href="#dog"/></svg>`;
+  const dogs=(n,c)=>Array.from({length:n},()=>dog(c)).join('');
+  const arrow=d=>`<span style="display:inline-block;transform:rotate(${d}deg)">➜</span>`;
+
+  // 問題（やさしい順）。type: seq=数列 / mat=3×3 / odd=なかま外れ
+  // ポメのかき方：n=何匹 c=色(w白 c クリーム b茶) f=顔(dog/smile/sad) z=大きさ(S/M/L)
+  const P=(n=1,c='w',f='dog',z='')=>Array.from({length:n},()=>'<svg viewBox="0 0 40 40" class="dog '+(z==='S'?'zs':z==='M'?'zm':z==='L'?'zl':'')+'" style="color:'+COL[c]+'"><use href="#'+f+'"/></svg>').join('');
+  const A=d=>arrow(d);
+  const mini=k=>'<div class="mini">'+Array.from({length:9},(_,j)=>'<i>'+(j===k?P(1,'w','dog'):'')+'</i>').join('')+'</div>';
+  // 問題（やさしい順）。type: seq=数列 / grid=3×3 / odd=なかま外れ
+  const ALL=[
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1),P(2),P(3),P(2),P(3),P(4),P(3),P(4),null],ch:[P(3),P(4),P(5),P(6)],a:2,why:'右に1つ進むと、ポメが1匹ふえます。下に1つ進んでも、1匹ふえます。だから4 + 1 = 5匹'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[3,6,12,24,'?'],ch:['30','36','48','52'],a:2,why:'2倍ずつになっています。24 × 2 = 48'},
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1,'w'),P(1,'c'),P(1,'b'),P(1,'c'),P(1,'b'),P(1,'w'),P(1,'b'),P(1,'w'),null],ch:[P(1,'w'),P(1,'c'),P(1,'b'),P(2,'c')],a:1,why:'どの行にも、どの列にも、白・クリーム・茶色のポメが1匹ずつ。3行目にないのはクリームです'},
+    {type:'grid',kind:'ポメの大きさ',q:'？に入るのは？',cells:[P(1,'w','dog','S'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(1,'w','dog','S'),P(1,'w','dog','L'),P(1,'w','dog','S'),null],ch:[P(1,'w','dog','S'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(2,'w','dog','S')],a:1,why:'どの行にも、どの列にも、小・中・大のポメが1匹ずつ。3行目にないのは中くらいのポメです'},
+    {type:'odd',kind:'なかま外れ',q:'1つだけ、なかまじゃないのは？',ch:['いぬ','ねこ','うさぎ','すずめ'],a:3,why:'すずめだけ鳥です。ほかは毛の生えた動物（ほにゅう類）です'},
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1,'w'),P(2,'w'),P(3,'w'),P(1,'c'),P(2,'c'),P(3,'c'),P(1,'b'),P(2,'b'),null],ch:[P(3,'c'),P(2,'b'),P(3,'b'),P(4,'b')],a:2,why:'行ごとに色がそろっていて（白・クリーム・茶色）、列ごとに数がそろっています（1・2・3匹）。だから茶色が3匹'},
+    {type:'grid',kind:'矢印のならび',q:'？に入るのは？',cells:[A(0),A(90),A(180),A(90),A(180),A(270),A(180),A(270),null],ch:[A(0),A(90),A(180),A(270)],a:0,why:'右に1つ進むと、矢印が右回りに90度まわります。上向きの次は、右向き（→）です'},
+    {type:'grid',kind:'ポメの顔',q:'？に入るのは？',cells:[P(1,'w','dog'),P(1,'w','smile'),P(1,'w','sad'),P(1,'w','smile'),P(1,'w','sad'),P(1,'w','dog'),P(1,'w','sad'),P(1,'w','dog'),null],ch:[P(1,'w','dog'),P(1,'w','smile'),P(1,'w','sad'),P(1,'c','smile')],a:1,why:'どの行にも、どの列にも、ふつう・にこにこ・しょんぼりの顔が1つずつ。3行目にないのは、白のにこにこです'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[1,3,6,10,'?'],ch:['13','14','15','16'],a:2,why:'ふえる数が 2、3、4…と1つずつ大きくなります。10 + 5 = 15'},
+    {type:'grid',kind:'ポメのいる場所',q:'？に入るのは？',cells:[mini(0),mini(1),mini(2),mini(3),mini(4),mini(5),mini(6),mini(7),null],ch:[mini(6),mini(8),mini(2),mini(4)],a:1,why:'ポメが1マスずつ右に動いて、はしまで行くと次の段に下ります。下の段のまん中の次は、右下のすみです'},
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1),P(2),P(3),P(2),P(3),P(5),P(3),P(5),null],ch:[P(6),P(7),P(8),P(9)],a:2,why:'どの行も、左と真ん中をたすと右になります（1+2=3、2+3=5）。3 + 5 = 8匹'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[2,6,12,20,'?'],ch:['26','28','30','32'],a:2,why:'ふえる数が +4、+6、+8…と2ずつ大きくなっています。20 + 10 = 30。1×2、2×3、3×4…と考えても 5 × 6 = 30 になります'},
+    {type:'grid',kind:'矢印のならび',q:'？に入るのは？',cells:[A(90),A(0),A(270),A(180),A(90),A(0),A(270),A(180),null],ch:[A(0),A(90),A(180),A(270)],a:1,why:'右に1つ進むと、矢印が左回りに90度まわります。下に1つ進むと、右回りに90度まわります。だから下向き（↓）'},
+    {type:'odd',kind:'なかま外れ',q:'1つだけ、なかまじゃない数は？',ch:['3','5','9','11'],a:2,why:'9だけ 3×3 で割りきれます。ほかは1とその数でしか割れない数（素数）です'},
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(5),P(2),P(3),P(6),P(1),P(5),P(4),P(3),null],ch:[P(1),P(2),P(3),P(7)],a:0,why:'どの行も、左から真ん中をひくと右になります（5−2=3、6−1=5）。4 − 3 = 1匹'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[1,1,2,3,5,8,'?'],ch:['11','12','13','16'],a:2,why:'前の2つをたした数です。5 + 8 = 13'},
+    {type:'grid',kind:'ポメの色と顔',q:'？に入るのは？',cells:[P(1,'w','dog'),P(1,'c','dog'),P(1,'b','dog'),P(1,'w','smile'),P(1,'c','smile'),P(1,'b','smile'),P(1,'w','sad'),P(1,'c','sad'),null],ch:[P(1,'b','smile'),P(1,'c','sad'),P(1,'b','sad'),P(1,'b','dog')],a:2,why:'列ごとに色がそろっていて（白・クリーム・茶色）、行ごとに顔がそろっています（ふつう・にこにこ・しょんぼり）。だから茶色のしょんぼり'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[5,10,8,16,14,'?'],ch:['12','24','28','30'],a:2,why:'「2倍する」と「2をひく」をくりかえしています。14 × 2 = 28'},
+    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[3,5,9,17,'?'],ch:['25','31','33','34'],a:2,why:'ふえる数が +2、+4、+8…と2倍ずつになっています。17 + 16 = 33。「2倍して1をひく」と考えても 17 × 2 − 1 = 33 になります'},
+    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(2,'w'),P(1,'c'),P(3,'b'),P(1,'b'),P(3,'w'),P(2,'c'),P(3,'c'),P(2,'b'),null],ch:[P(1,'w'),P(2,'w'),P(1,'c'),P(3,'w')],a:0,why:'どの行にも、どの列にも、1匹・2匹・3匹が1つずつ、白・クリーム・茶色も1つずつ。3行目にないのは「1匹」と「白」です'}
+  ];
+
+  const NEW=[3,4,5,7,9,12,14,16,19].map(k=>ALL[k]);   // 11/28 新しく足した問題
+  let Q=ALL,i=0,right=0,AC=null;
+  const modeBtn=document.getElementById('mode');
+  modeBtn.addEventListener('click',()=>{Q=Q===ALL?NEW:ALL;modeBtn.textContent=Q===ALL?'新しい問題だけ':'全部の問題';i=0;right=0;document.getElementById('card').className='card';show()});
+  function tone(f,d,len,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d+len);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+len+0.05)}catch(e){}}
+  const good=()=>{tone(392,0,0.28,0.25);tone(523,0.11,0.28,0.25)};
+  const miss=()=>{tone(220,0,0.3,0.18);tone(196,0.15,0.35,0.18)};
+  const fanfare=()=>{[[262,0],[330,.13],[392,.26],[523,.39]].forEach(([f,d])=>tone(f,d,.22,.22));[262,330,392,523].forEach(f=>tone(f,.62,1.1,.13))};
+
+  const cellHTML=(q,v)=>v===null?'？':v;
+  const choiceHTML=(q,v)=>v;
+
+  function show(){
+    const q=Q[i];
+    $('score').textContent=right+' / '+i;
+    $('bar').style.width=(i/Q.length*100)+'%';
+    let body='';
+    if(q.type==='seq')body='<div class="seq">'+q.seq.map(v=>v==='?'?'<span class="hole">？</span>':'<span>'+v+'</span>').join('')+'</div>';
+    if(q.type==='grid')body='<div class="grid3">'+q.cells.map(v=>'<div class="cell'+(v===null?' hole':'')+'">'+cellHTML(q,v)+'</div>').join('')+'</div>';
+    $('card').innerHTML='<div class="kind">第'+(i+1)+'問　'+q.kind+'</div><p class="q">'+q.q+'</p>'+body+
+      '<div class="choices">'+q.ch.map((v,k)=>'<button class="choice" id="c'+k+'" data-k="'+k+'">'+choiceHTML(q,v)+'</button>').join('')+'</div><div id="after"><button class="next" id="decide" disabled>これにする</button></div>';
+    let pick=-1;
+    document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{
+      pick=+b.dataset.k;document.querySelectorAll('.choice').forEach(x=>x.classList.toggle('sel',x===b));$('decide').disabled=false}));
+    $('decide').addEventListener('click',()=>{if(pick>=0)answer(pick)});
+  }
+
+  function answer(k){
+    const q=Q[i],ok=k===q.a;
+    document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;b.classList.remove('sel');const n=+b.dataset.k;if(n===q.a)b.classList.add('ok');else if(n===k)b.classList.add('ng')});
+    if(ok){right++;good()}else miss();
+    $('score').textContent=right+' / '+(i+1);
+    $('after').innerHTML='<div class="result '+(ok?'ok':'ng')+'"><svg viewBox="0 0 40 40" class="hop" style="color:var(--fur)"><use href="#'+(ok?'smile':'sad')+'"/></svg><p><b>'+(ok?'せいかい！':'ざんねん')+'</b>'+q.why+'</p></div>'+
+      '<button class="next" id="nextBtn">'+(i+1<Q.length?'つぎの問題':'けっかを見る')+'</button>';
+    $('nextBtn').addEventListener('click',()=>{i++;i<Q.length?show():end()});
+    $('nextBtn').focus();
+  }
+
+  function end(){
+    $('bar').style.width='100%';
+    const msg=right===Q.length?'全問せいかい！すごい！':right>=Q.length*0.7?'よくできました！':'もう一回やってみよう！';
+    $('card').className='card end';
+    $('card').innerHTML='<svg viewBox="0 0 40 40" class="hop" style="width:120px;color:var(--fur)"><use href="#smile"/></svg><div class="kind">せいかい '+right+' / '+Q.length+'</div>'+(Q===ALL?'<div class="big">スコア '+(85+Math.round(right*60/Q.length))+'</div>':'<div class="big">'+right+' / '+Q.length+'</div>')+'<p class="q">'+msg+'</p>'+(Q===ALL?'<p class="note">※遊びのためのめやすです。本当のIQテストではありません。</p>':'')+'<button class="next" id="again">もう一回</button>';
+    if(right>=Q.length*0.7)fanfare();
+    $('again').addEventListener('click',()=>{i=0;right=0;$('card').className='card';show()});
+  }
+
+  show();
+})();
+</script>
+</body></html>

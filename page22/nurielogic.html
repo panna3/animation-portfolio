@@ -1,0 +1,416 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style></head><body>
+<title>ぬりえロジック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: 方眼紙のノート。上に問題の切り替え、中央に盤面、下に操作。前作の配色（ほぼ黒の塗り・レンガ色の5マス区切り）を引き継ぐ */
+:root {
+  color-scheme: light;
+  --paper: #F4F1E9;
+  --sheet: #FFFFFF;
+  --ink: #1C1815;
+  --muted: #6B625A;
+  --grid: #D3CBBD;
+  --brick: #B0432E;
+  --hover: #F3E6C9;
+  --done: #B9B0A4;
+  --ok: #2F7D4A;
+  --f-head: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-head); font-weight: 500; font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 48px; display: grid; gap: 18px; }
+
+header { display: grid; gap: 4px; }
+h1 { font-weight: 800; font-size: clamp(26px, 5.5vw, 36px); margin: 0; letter-spacing: .04em; text-wrap: balance; }
+h1 span { color: var(--brick); }
+.lead { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.tabs, .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.tabs button, .seg button { font: inherit; font-weight: 800; border: 0; background: var(--sheet); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+.tabs button + button, .seg button + button { border-left: 2px solid var(--ink); }
+.tabs button.on, .seg button.on { background: var(--ink); color: var(--paper); }
+
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.pz { font: inherit; border: 2px solid var(--ink); border-radius: 10px; background: var(--sheet); color: var(--ink); padding: 8px 6px; cursor: pointer; display: grid; gap: 2px; text-align: center; min-width: 0; }
+.pz b { font-weight: 800; font-size: 16px; }
+.pz small { font-family: var(--f-num); font-size: 11px; color: var(--muted); }
+.pz.cur { background: var(--hover); }
+.pz.cleared { border-color: var(--ok); }
+.pz.cleared small::after { content: " ✓"; color: var(--ok); font-weight: 600; }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: inherit; font-weight: 800; border: 2px solid var(--ink); border-radius: 10px; background: var(--sheet); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+.btn.main { background: var(--brick); border-color: var(--brick); color: #fff; }
+.btn:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+.timer { font-family: var(--f-num); font-size: 18px; font-variant-numeric: tabular-nums; margin-left: auto; }
+
+.sheet { background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px; padding: 14px; display: grid; gap: 14px; justify-items: center; }
+.toolbar { width: 100%; }
+#boardWrap { width: 100%; overflow-x: auto; display: flex; justify-content: center; }
+table { border-collapse: collapse; touch-action: none; user-select: none; -webkit-user-select: none; }
+td { width: var(--c); height: var(--c); min-width: var(--c); padding: 0; text-align: center; vertical-align: middle; }
+td.clue { font-family: var(--f-num); font-weight: 600; font-size: calc(var(--c) * .5); color: var(--ink); line-height: 1; }
+td.clue.cc { vertical-align: bottom; padding-bottom: 2px; }
+td.clue.rc { text-align: right; padding-right: 3px; }
+td.clue.done { color: var(--done); }
+td.clue.hl { background: var(--hover); }
+td.cell { border: 1px solid var(--grid); background: var(--sheet); cursor: pointer; position: relative; }
+td.cell.hl { background: var(--hover); }
+td.cell.f { background: var(--ink); }
+td.cell.x::before, td.cell.x::after { content: ""; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px; background: var(--brick); }
+td.cell.x::before { transform: rotate(45deg); }
+td.cell.x::after { transform: rotate(-45deg); }
+td.cell.tl { border-left: 2px solid var(--brick); }
+td.cell.tt { border-top: 2px solid var(--brick); }
+td.cell.ol { border-left: 2px solid var(--ink); }
+td.cell.ot { border-top: 2px solid var(--ink); }
+td.cell.or { border-right: 2px solid var(--ink); }
+td.cell.ob { border-bottom: 2px solid var(--ink); }
+table.solved td.cell { border-color: transparent; cursor: default; }
+table.solved td.cell.x::before, table.solved td.cell.x::after { display: none; }
+table.solved td.cell:not(.f) { background: var(--sheet); }
+
+#status { min-height: 1.6em; font-weight: 800; font-size: 18px; text-align: center; }
+#status.win { color: var(--ok); }
+.muted { color: var(--muted); font-size: 13px; }
+.help { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+@media (prefers-reduced-motion: no-preference) { td.cell { transition: background-color .08s; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>ぬりえ<span>ロジック</span></h1>
+    <p class="lead">数字は、その行・列で続けて塗るマスの数です。ヒントどおりに塗ると絵が浮かびます。どの問題も、当てずっぽうなしで論理だけで1通りに解けることを確かめてあります。</p>
+  </header>
+
+  <div class="row">
+    <div class="tabs" id="tabs">
+      <button data-tab="pic" class="on">絵柄パズル</button>
+      <button data-tab="rnd">脳トレ（毎回新しい問題）</button>
+    </div>
+  </div>
+
+  <section id="picPanel" class="list" aria-label="絵柄パズルの一覧"></section>
+  <section id="rndPanel" class="row" hidden>
+    <div class="seg" id="rndSize">
+      <button data-n="10">10×10</button>
+      <button data-n="15" class="on">15×15</button>
+      <button data-n="20">20×20</button>
+      <button data-n="25">25×25</button>
+    </div>
+    <div class="seg" id="rndDiff">
+      <button data-d="normal">ふつう</button>
+      <button data-d="hard" class="on">むずかしい</button>
+      <button data-d="oni">鬼</button>
+    </div>
+    <button class="btn main" id="newRnd">新しい問題</button>
+  </section>
+
+  <section class="sheet">
+    <div class="row toolbar">
+      <div class="seg" id="tool">
+        <button data-t="fill" class="on">■ 塗る</button>
+        <button data-t="x">× 印</button>
+      </div>
+      <button class="btn" id="undo" disabled>1手戻す</button>
+      <button class="btn" id="reset">最初から</button>
+      <span class="timer" id="timer">0:00</span>
+    </div>
+    <div id="boardWrap"><table id="board"></table></div>
+    <div id="status" role="status"></div>
+  </section>
+
+  <ul class="help muted">
+    <li>押したまま動かすと、まっすぐ続けて塗れます。</li>
+    <li>× 印は「ここは塗らない」と分かったマスの目印です。パソコンなら右クリックか Shift＋クリックでも付けられます。</li>
+    <li>ヒントの数字が薄くなったら、その行（列）はヒントどおりに塗れています。</li>
+  </ul>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+
+  // 絵柄（名前はクリアするまで出さない）。どれも行・列の推論だけで全マス決まることを確認済み
+  const PICS = [
+    { id: 'p01', name: 'ハート', g: ['0110000110','1111001111','1111111111','1111111111','0111111110','0011111100','0001111000','0000110000','0000000000','0000000000'] },
+    { id: 'p02', name: 'ねこ', g: ['1000000001','1100000011','1110000111','1111111111','1001111001','1111111111','1111001111','0111111110','0011111100','0001111000'] },
+    { id: 'p03', name: 'おうち', g: ['0000110000','0001111000','0011111100','0111111110','1111111111','0100000010','0101101010','0101101010','0100111010','0111111110'] },
+    { id: 'p04', name: 'かさ', g: ['0000110000','0011111100','0111111110','1111111111','1010110101','0000100000','0000100000','0000100000','0010100000','0001100000'] },
+    { id: 'p05', name: 'さかな', g: ['0000000000','0001111000','1011111100','1111110110','1111111111','1111111111','1011111100','0001111000','0000000000','0000000000'] },
+    { id: 'p06', name: 'おんぷ', g: ['0000111111','0000111111','0000100001','0000100001','0000100001','0000100001','0111100111','1111101111','1111101111','0111000110'] },
+    { id: 'p07', name: 'スマイル', g: ['0011111100','0111111110','1111111111','1101111011','1101111011','1111111111','1011111101','1100000011','0111111110','0011111100'] },
+    { id: 'p11', name: 'コーヒー', g: ['000010010010000','000100100100000','000010010010000','000000000000000','011111111111000','011111111111110','011111111111011','011111111111001','011111111111011','011111111111110','001111111110000','000111111100000','111111111111111','011111111111110','000000000000000'] },
+    { id: 'p12', name: 'ポメラニアン', g: ['001100000001100','011110000011110','011111111111110','111111111111111','111001111100111','111001111100111','111111111111111','111111000111111','111111101111111','011110111011110','011111000111110','001111111111100','000111111111000','000011111110000','000000000000000'] },
+    { id: 'p13', name: 'おうかん', g: ['000000010000000','000000111000000','100000010000001','110000111000011','111001111100111','111111111111111','111111111111111','101101101101101','111111111111111','111111111111111','000000000000000','111111111111111','111111111111111','000000000000000','000000000000000'] },
+    { id: 'p14', name: 'きのこ', g: ['000001111100000','000111111111000','001110011111100','011100001111110','011110011100110','111111111000111','111111111000111','111111111111111','011111111111110','000011111110000','000011111110000','000011111110000','000011111110000','000001111100000','000000000000000'] },
+    { id: 'p15', name: 'ロケット', g: ['000000010000000','000000111000000','000001111100000','000001111100000','000011111110000','000011000110000','000011000110000','000011111110000','000011111110000','000111111111000','001111111111100','011101111101110','011000111000110','000000111000000','000000010000000'] },
+  ].map(p => ({ ...p, sol: p.g.map(r => [...r].map(Number)) }));
+
+  // ---------- 論理で解けるかの判定（脳トレ問題の生成に使う） ----------
+  const cluesOf = line => { const g = []; let n = 0; for (const v of line) { if (v === 1) n++; else if (n) { g.push(n); n = 0; } } if (n) g.push(n); return g; };
+  // 1行の推論（動的計画法）: cur は -1未定/0白/1黒。どの並べ方でも同じになるマスを確定して返す。矛盾なら null
+  function solveLine(cl, cur) {
+    const L = cur.length, k = cl.length, W = k + 1;
+    const memo = new Int8Array((L + 2) * W).fill(-1);
+    const blockFits = (i, e) => { for (let t = i; t < e; t++) if (cur[t] === 0) return false; return true; };
+    // ok(i, j): マス i 以降に、j 番目以降のブロックを矛盾なく置けるか
+    const ok = (i, j) => {
+      if (i >= L) return j === k;
+      const id = i * W + j;
+      if (memo[id] !== -1) return memo[id] === 1;
+      let r = cur[i] !== 1 && ok(i + 1, j);
+      if (!r && j < k) {
+        const e = i + cl[j];
+        if (e <= L && blockFits(i, e)) r = e === L ? ok(L, j + 1) : cur[e] !== 1 && ok(e + 1, j + 1);
+      }
+      memo[id] = r ? 1 : 0;
+      return r;
+    };
+    if (!ok(0, 0)) return null;
+    const canB = new Uint8Array(L), canW = new Uint8Array(L), reach = new Uint8Array((L + 2) * W);
+    reach[0] = 1;
+    for (let i = 0; i < L; i++) for (let j = 0; j <= k; j++) {
+      if (!reach[i * W + j] || !ok(i, j)) continue;
+      if (cur[i] !== 1 && ok(i + 1, j)) { canW[i] = 1; reach[(i + 1) * W + j] = 1; }
+      if (j < k) {
+        const e = i + cl[j];
+        if (e > L || !blockFits(i, e)) continue;
+        if (e === L) { if (ok(L, j + 1)) for (let t = i; t < e; t++) canB[t] = 1; }
+        else if (cur[e] !== 1 && ok(e + 1, j + 1)) { for (let t = i; t < e; t++) canB[t] = 1; canW[e] = 1; reach[(e + 1) * W + j + 1] = 1; }
+      }
+    }
+    return Array.from({ length: L }, (_, i) => (canB[i] && canW[i] ? -1 : canB[i] ? 1 : 0));
+  }
+  // 行・列の推論だけで全マス決まれば、推論を何周したか（難しさの目安）を返す。決まらなければ 0
+  function logicRounds(sol) {
+    const n = sol.length, rc = sol.map(cluesOf), cc = sol.map((_, c) => cluesOf(sol.map(r => r[c])));
+    const g = sol.map(r => r.map(() => -1));
+    let rounds = 0;
+    for (let changed = true; changed;) {
+      changed = false; rounds++;
+      for (let r = 0; r < n; r++) { const res = solveLine(rc[r], g[r]); if (!res) return 0; for (let c = 0; c < n; c++) if (g[r][c] === -1 && res[c] !== -1) { g[r][c] = res[c]; changed = true; } }
+      for (let c = 0; c < n; c++) { const res = solveLine(cc[c], g.map(r => r[c])); if (!res) return 0; for (let r = 0; r < n; r++) if (g[r][c] === -1 && res[r] !== -1) { g[r][c] = res[r]; changed = true; } }
+    }
+    return g.every(r => r.every(v => v !== -1)) ? rounds : 0;
+  }
+  // 難しさ: 塗るマスを減らし、時間内にたくさん作って「推論の周回数」が一番多い問題を選ぶ
+  // 密度が低すぎると論理で解けない問題ばかりになるので、難しさは主に「たくさん作って一番手ごわいものを選ぶ」で出す
+  const DIFF = { normal: { d: [0.55, 0.65], ms: 0 }, hard: { d: [0.48, 0.58], ms: 300 }, oni: { d: [0.48, 0.58], ms: 1500 } };
+  function makeRandom(n, diff) {
+    const cfg = DIFF[diff], t0 = performance.now();
+    let best = null, bestR = 0;
+    for (let t = 0; t < 20000; t++) {
+      if (best && performance.now() - t0 > cfg.ms) break;
+      const d = cfg.d[0] + Math.random() * (cfg.d[1] - cfg.d[0]);
+      const sol = [...Array(n)].map(() => [...Array(n)].map(() => (Math.random() < d ? 1 : 0)));
+      if (!sol.some(r => r.includes(1))) continue;
+      const r = logicRounds(sol);
+      if (r > bestR) { best = sol; bestR = r; }
+    }
+    return best;
+  }
+
+  // ---------- 保存（この端末だけ） ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  let cleared = new Set(store.get('nrl-cleared', []));
+
+  // ---------- 状態 ----------
+  const S = { tab: 'pic', pz: null, sol: null, n: 0, play: null, hist: [], tool: 'fill', t0: 0, elapsed: 0, timer: 0, done: false, rndN: 15, rndDiff: 'hard' };
+  let cells = [], rowClueTds = [], colClueTds = [];
+
+  function load(pz) {
+    S.pz = pz; S.sol = pz.sol; S.n = pz.sol.length; S.done = false; S.hist = [];
+    const saved = pz.random ? null : store.get('nrl-p:' + pz.id, null);
+    S.play = saved?.play && saved.play.length === S.n ? saved.play : S.sol.map(r => r.map(() => 0));
+    S.elapsed = saved?.elapsed ?? 0;
+    $('#status').textContent = ''; $('#status').className = '';
+    render();
+    renderList();
+    if (isSolved()) win(true); else startTimer();
+  }
+
+  function render() {
+    const n = S.n, rc = S.sol.map(cluesOf), cc = S.sol.map((_, c) => cluesOf(S.sol.map(r => r[c])));
+    const maxR = Math.max(1, ...rc.map(x => x.length)), maxC = Math.max(1, ...cc.map(x => x.length));
+    const avail = $('#boardWrap').clientWidth || 600;
+    const c = Math.floor(Math.max(16, Math.min(34, avail / (n + maxR * 0.85))));
+    $('#board').style.setProperty('--c', c + 'px');
+
+    let html = '';
+    for (let r = 0; r < maxC; r++) {
+      html += '<tr>' + `<td colspan="${maxR}"></td>`;
+      for (let k = 0; k < n; k++) { const cl = cc[k].length ? cc[k] : [0]; const v = cl[r - (maxC - cl.length)]; html += `<td class="clue cc" data-col="${k}">${v ?? ''}</td>`; }
+      html += '</tr>';
+    }
+    for (let r = 0; r < n; r++) {
+      html += '<tr>';
+      const cl = rc[r].length ? rc[r] : [0];
+      for (let k = 0; k < maxR; k++) { const v = cl[k - (maxR - cl.length)]; html += `<td class="clue rc" data-row="${r}">${v ?? ''}</td>`; }
+      for (let k = 0; k < n; k++) {
+        const cls = ['cell'];
+        if (k === 0) cls.push('ol'); else if (k % 5 === 0) cls.push('tl');
+        if (r === 0) cls.push('ot'); else if (r % 5 === 0) cls.push('tt');
+        if (k === n - 1) cls.push('or');
+        if (r === n - 1) cls.push('ob');
+        html += `<td class="${cls.join(' ')}" data-r="${r}" data-c="${k}"></td>`;
+      }
+      html += '</tr>';
+    }
+    const t = $('#board');
+    t.innerHTML = html;
+    t.classList.remove('solved');
+    cells = [...Array(n)].map((_, r) => [...Array(n)].map((_, k) => t.querySelector(`td[data-r="${r}"][data-c="${k}"]`)));
+    rowClueTds = [...Array(n)].map((_, r) => [...t.querySelectorAll(`td[data-row="${r}"]`)]);
+    colClueTds = [...Array(n)].map((_, k) => [...t.querySelectorAll(`td[data-col="${k}"]`)]);
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) paint(r, k);
+    for (let i = 0; i < n; i++) { markLine('r', i); markLine('c', i); }
+    $('#undo').disabled = true;
+  }
+
+  function paint(r, c) { const v = S.play[r][c], td = cells[r][c]; td.classList.toggle('f', v === 1); td.classList.toggle('x', v === 2); }
+  function markLine(kind, i) {
+    const n = S.n;
+    const mine = kind === 'r' ? S.play[i].map(v => (v === 1 ? 1 : 0)) : S.play.map(r => (r[i] === 1 ? 1 : 0));
+    const want = kind === 'r' ? S.sol[i] : S.sol.map(r => r[i]);
+    const done = JSON.stringify(cluesOf(mine)) === JSON.stringify(cluesOf(want));
+    (kind === 'r' ? rowClueTds : colClueTds)[i].forEach(td => td.classList.toggle('done', done));
+  }
+
+  function renderList() {
+    $('#picPanel').innerHTML = PICS.map((p, i) => {
+      const cls = ['pz']; if (cleared.has(p.id)) cls.push('cleared'); if (S.pz && S.pz.id === p.id) cls.push('cur');
+      const label = cleared.has(p.id) ? p.name : `No.${i + 1}`;
+      return `<button class="${cls.join(' ')}" data-id="${p.id}"><b>${label}</b><small>${p.sol.length}×${p.sol.length}</small></button>`;
+    }).join('');
+  }
+
+  // ---------- 時間 ----------
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function startTimer() {
+    clearInterval(S.timer);
+    S.t0 = Date.now() - S.elapsed * 1000;
+    const tick = () => { S.elapsed = (Date.now() - S.t0) / 1000; $('#timer').textContent = fmt(S.elapsed); };
+    tick(); S.timer = setInterval(tick, 500);
+  }
+
+  // ---------- 操作 ----------
+  let drag = null;
+  function setCell(r, c) {
+    if (S.play[r][c] !== drag.from || S.play[r][c] === drag.val) return;
+    drag.changes.push([r, c, S.play[r][c]]);
+    S.play[r][c] = drag.val; paint(r, c);
+  }
+  function lineTo(r, c) {
+    if (!drag.axis && (r !== drag.r0 || c !== drag.c0)) drag.axis = Math.abs(r - drag.r0) > Math.abs(c - drag.c0) ? 'col' : 'row';
+    if (drag.axis === 'row') { r = drag.r0; const [a, b] = [Math.min(c, drag.c0), Math.max(c, drag.c0)]; for (let k = a; k <= b; k++) setCell(r, k); }
+    else if (drag.axis === 'col') { c = drag.c0; const [a, b] = [Math.min(r, drag.r0), Math.max(r, drag.r0)]; for (let k = a; k <= b; k++) setCell(k, c); }
+  }
+  function hover(r, c) {
+    document.querySelectorAll('#board .hl').forEach(e => e.classList.remove('hl'));
+    if (r == null || S.done) return;
+    cells[r].forEach(td => td.classList.add('hl')); cells.forEach(row => row[c].classList.add('hl'));
+    rowClueTds[r].forEach(td => td.classList.add('hl')); colClueTds[c].forEach(td => td.classList.add('hl'));
+  }
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#board td.cell') : null; };
+
+  $('#board').addEventListener('pointerdown', e => {
+    const td = e.target.closest('td.cell'); if (!td || S.done) return;
+    e.preventDefault();
+    const r = +td.dataset.r, c = +td.dataset.c, cur = S.play[r][c];
+    const mark = S.tool === 'x' || e.button === 2 || e.shiftKey;
+    const val = mark ? (cur === 2 ? 0 : 2) : (cur === 1 ? 0 : 1);
+    drag = { r0: r, c0: c, from: cur, val, axis: null, changes: [] };
+    setCell(r, c);
+  });
+  document.addEventListener('pointermove', e => {
+    const td = cellAt(e.clientX, e.clientY);
+    if (td) hover(+td.dataset.r, +td.dataset.c); else if (!drag) hover(null);
+    if (drag && td) lineTo(+td.dataset.r, +td.dataset.c);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const ch = drag.changes; drag = null;
+    if (!ch.length) return;
+    S.hist.push(ch); $('#undo').disabled = false;
+    const rows = new Set(ch.map(x => x[0])), cols = new Set(ch.map(x => x[1]));
+    rows.forEach(r => markLine('r', r)); cols.forEach(c => markLine('c', c));
+    save();
+    if (isSolved()) win(false);
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  $('#board').addEventListener('contextmenu', e => e.preventDefault());
+  $('#board').addEventListener('pointerleave', () => { if (!drag) hover(null); });
+
+  $('#undo').addEventListener('click', () => {
+    const ch = S.hist.pop(); if (!ch || S.done) return;
+    for (const [r, c, prev] of ch.reverse()) { S.play[r][c] = prev; paint(r, c); markLine('r', r); markLine('c', c); }
+    $('#undo').disabled = !S.hist.length; save();
+  });
+  $('#reset').addEventListener('click', () => {
+    S.play = S.sol.map(r => r.map(() => 0)); S.elapsed = 0; S.done = false; S.hist = [];
+    $('#status').textContent = ''; $('#status').className = '';
+    render(); save(); startTimer();
+  });
+  $('#tool').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.tool = b.dataset.t; [...$('#tool').children].forEach(x => x.classList.toggle('on', x === b));
+  });
+
+  function isSolved() { return S.sol.every((row, r) => row.every((v, c) => (S.play[r][c] === 1 ? 1 : 0) === v)); }
+  function save() { if (!S.pz.random) store.set('nrl-p:' + S.pz.id, { play: S.play, elapsed: S.elapsed }); }
+  function win(already) {
+    S.done = true; clearInterval(S.timer);
+    $('#board').classList.add('solved'); hover(null);
+    const t = fmt(S.elapsed);
+    $('#status').className = 'win';
+    $('#status').textContent = S.pz.random ? `クリア！（${t}）` : `クリア！ 絵は「${S.pz.name}」でした（${t}）`;
+    if (!S.pz.random && !cleared.has(S.pz.id)) { cleared.add(S.pz.id); store.set('nrl-cleared', [...cleared]); }
+    if (!already) save();
+    renderList();
+  }
+
+  // ---------- タブ・問題の切り替え ----------
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.tab = b.dataset.tab; [...$('#tabs').children].forEach(x => x.classList.toggle('on', x === b));
+    $('#picPanel').hidden = S.tab !== 'pic'; $('#rndPanel').hidden = S.tab !== 'rnd';
+    if (S.tab === 'rnd') newRandom(); else load(PICS.find(p => !cleared.has(p.id)) ?? PICS[0]);
+  });
+  $('#picPanel').addEventListener('click', e => { const b = e.target.closest('.pz'); if (b) load(PICS.find(p => p.id === b.dataset.id)); });
+  $('#rndSize').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.rndN = +b.dataset.n; [...$('#rndSize').children].forEach(x => x.classList.toggle('on', x === b));
+    newRandom();
+  });
+  $('#rndDiff').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.rndDiff = b.dataset.d; [...$('#rndDiff').children].forEach(x => x.classList.toggle('on', x === b));
+    newRandom();
+  });
+  $('#newRnd').addEventListener('click', newRandom);
+  function newRandom() {
+    $('#status').className = ''; $('#status').textContent = '問題を作っています…';
+    $('#newRnd').disabled = true;
+    setTimeout(() => {   // 表示を先に出してから重い計算をする
+      const sol = makeRandom(S.rndN, S.rndDiff);
+      $('#newRnd').disabled = false;
+      if (!sol) { $('#status').textContent = '問題を作れませんでした。もう一度押してください。'; return; }
+      load({ id: 'rnd', random: true, sol });
+    }, 30);
+  }
+
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.pz) { render(); if (S.done) $('#board').classList.add('solved'); } }, 150); });
+
+  load(PICS.find(p => !cleared.has(p.id)) ?? PICS[0]);
+})();
+</script>
+</body></html>
