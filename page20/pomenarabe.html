@@ -14,6 +14,9 @@
 }
 h1 .sub{font-size:.55em;font-weight:700;color:var(--muted);white-space:nowrap}
 #albumBtn{align-self:center}
+.pchint{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+@media (hover:none){.pconly{display:none}}
+.board{touch-action:none}
 .timer.hurry{color:var(--bad)}
 .cmp{text-align:center;font-weight:800;color:var(--accent);min-height:1.4em}
 @media (prefers-reduced-motion:no-preference){#albumBtn.newcard{animation:cpop .6s ease 2}}
@@ -147,6 +150,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     <button class="tool" id="tool3" data-t="3"><span class="big">×</span>いない</button>
     <button class="tool" id="tool0" data-t="0"><span class="big">⌫</span>けす</button>
   </div>
+  <p class="pchint">「いない」を選んでマスをなぞると、<b>×</b> をまとめて置けます<span class="pconly">（パソコンは <b>Shift</b>＋なぞりでもOK）</span></p>
 
   <div class="actions">
     <button class="btn" id="undo">1つもどす</button>
@@ -403,7 +407,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       b.style.boxShadow=sh.join(',');
       if(puz.giv[i])b.classList.add('given');
       b.setAttribute('aria-label',(r+1)+'行'+(c+1)+'列');
-      b.addEventListener('click',e=>{if(e.shiftKey)return;tap(i)});
+      b.addEventListener('click',e=>{if(e.shiftKey||skipClick){skipClick=false;return}tap(i)});
       cells.push(b);board.appendChild(b);
     }
   }
@@ -565,7 +569,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       tone(131,0.9,1.1,0.12,'sine');
     }catch(e){}
   }
-  var doneReg=null;const smileNow=new Set();   // 置いたすぐ後だけにこっとする
+  var doneReg=null,skipClick=false;const smileNow=new Set();   // 置いたすぐ後だけにこっとする
   function tap(i){
     if(won||puz.giv[i])return;
     clearHL();
@@ -665,14 +669,15 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   const dragMark=i=>{
     if(i<0||!drag||drag.seen.has(i))return;drag.seen.add(i);
     if(won||puz.giv[i])return;
-    if(drag.erase){if(grid[i]!==3)return;drag.batch.push([i,3]);grid[i]=0}
-    else{if(grid[i]!==0)return;drag.batch.push([i,0]);grid[i]=3}
+    if(drag.erase){if(grid[i]!==3)return;drag.batch.push([i,3]);grid[i]=0;sfx('erase')}
+    else{if(grid[i]!==0)return;drag.batch.push([i,0]);grid[i]=3;sfx('x')}
     paint();
   };
   board.addEventListener('pointerdown',e=>{
-    if(!e.shiftKey||!puz||won)return;
+    if(!(e.shiftKey||tool===3)||!puz||won)return;   // 11/29 「いない」を選んでいるときも、なぞって×をまとめて置ける
     const i=cellAt(e.clientX,e.clientY);if(i<0)return;
-    e.preventDefault();
+    if(!e.shiftKey&&grid[i]===1)return;   // ポメの上は、ふつうのタップとして×にかえる
+    e.preventDefault();skipClick=!e.shiftKey;
     drag={erase:grid[i]===3,batch:[],seen:new Set()};
     say('');dragMark(i);
   });
