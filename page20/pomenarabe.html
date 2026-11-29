@@ -9,7 +9,7 @@
 :root{
   --bg:#eef1f5; --card:#ffffff; --ink:#22262e; --muted:#6b7280; --line:#c9ced8;
   --wall:#2c313b; --accent:#e0634f; --accent-ink:#ffffff; --ok:#3f8f5a; --bad:#d23c3c;
-  --r0:#f7d6d0; --r1:#d3e4f6; --r2:#d9edcf; --r3:#f5e5b6; --r4:#e3d8f5; --r5:#cdeee8; --r6:#f4d9c0; --r7:#dfe3ea; --r8:#ecd3e6;
+  --r0:#f7d6d0; --r1:#d3e4f6; --r2:#d9edcf; --r3:#f5e5b6; --r4:#e3d8f5; --r5:#cdeee8; --r6:#f4d9c0; --r7:#dfe3ea; --r8:#ecd3e6; --r9:#e6efb4;
   --fur:#ffffff; --fur-line:#8d857a;
 }
 h1 .sub{font-size:.55em;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -41,12 +41,12 @@ h1 .sub{font-size:.55em;font-weight:700;color:var(--muted);white-space:nowrap}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#171a20; --card:#22262e; --ink:#eceef2; --muted:#9aa1ad; --line:#3a404c;
   --wall:#e6e8ee; --accent:#ef7a66; --accent-ink:#1a1a1a; --ok:#6cc48a; --bad:#ff6b6b;
-  --r0:#5b3a37; --r1:#2f4560; --r2:#36502f; --r3:#5a4b26; --r4:#45385e; --r5:#285650; --r6:#5c412b; --r7:#3b414c; --r8:#553a50;
+  --r0:#5b3a37; --r1:#2f4560; --r2:#36502f; --r3:#5a4b26; --r4:#45385e; --r5:#285650; --r6:#5c412b; --r7:#3b414c; --r8:#553a50; --r9:#4c5626;
   color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#171a20; --card:#22262e; --ink:#eceef2; --muted:#9aa1ad; --line:#3a404c;
   --wall:#e6e8ee; --accent:#ef7a66; --accent-ink:#1a1a1a; --ok:#6cc48a; --bad:#ff6b6b;
-  --r0:#5b3a37; --r1:#2f4560; --r2:#36502f; --r3:#5a4b26; --r4:#45385e; --r5:#285650; --r6:#5c412b; --r7:#3b414c; --r8:#553a50;
+  --r0:#5b3a37; --r1:#2f4560; --r2:#36502f; --r3:#5a4b26; --r4:#45385e; --r5:#285650; --r6:#5c412b; --r7:#3b414c; --r8:#553a50; --r9:#4c5626;
   color-scheme:dark }
 html,body{background:var(--bg);color:var(--ink);font-family:var(--font)}
 .wrap{max-width:520px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
@@ -150,7 +150,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     <button class="tool" id="tool3" data-t="3"><span class="big">×</span>いない</button>
     <button class="tool" id="tool0" data-t="0"><span class="big">⌫</span>けす</button>
   </div>
-  <p class="pchint">「いない」を選んでマスをなぞると、<b>×</b> をまとめて置けます<span class="pconly">（パソコンは <b>Shift</b>＋なぞりでもOK）</span></p>
+  <p class="pchint">「いない」を選んでなぞると <b>×</b> をまとめて置けます。「けす」を選んでなぞると、まとめて消せます<span class="pconly">（パソコンは <b>Shift</b>＋なぞりでもOK）</span></p>
 
   <div class="actions">
     <button class="btn" id="undo">1つもどす</button>
@@ -199,7 +199,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       <li>たて・よこ・同じ色のエリアに、ポメを<b>1匹ずつ</b>置きます。</li>
       <li>ポメどうしは<b>くっつけて置けません</b>。ななめもダメです。</li>
     </ol>
-    <p class="note">ステージが進むと、マス目が大きくなって、むずかしくなります（5×5 → 9×9）。</p>
+    <p class="note">ステージが進むと、マス目が大きくなって、むずかしくなります（5×5 → 10×10）。</p>
     <p class="note">点数：マスが多いほど高く、早く解くほどボーナス。チェックは −20点、ヒントは −100点です。</p>
     <p class="note">いやな問題は「この問題をとばす」で、つぎのステージに行けます（点はもらえません）。</p>
     <p class="note">パソコンでは <b>Shiftキーをおしたままドラッグ</b>すると、×をまとめて置けます（×の上から始めると、まとめて消せます）。</p>
@@ -272,13 +272,13 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     return {count,sols};
   }
 
-  function genPuzzle(N,seed,noGiv){
+  function genPuzzle(N,seed,noGiv,hard){
     const rnd=rngFrom(seed);
     if(noGiv){   // はじめから置くポメなし：エリアの形を少しずつ変えて、答えが1つになるまで直す
       for(let att=0;att<6000;att++){   // 11/28 やさしい手順（1か所しかない・エリアが1列に収まる）だけで解ける問題だけ出す
         const P=genPerm(N,rnd),reg=genRegions(N,P,rnd);
         const uniq=solve({N,reg,giv:Array(N*N).fill(0)},2).count===1||refineUnique(N,P,reg,rnd,600);
-        if(uniq&&logicSolve(N,reg,att<3000?0:1).ok){/* 11/29 まず「1か所しかない」だけで解ける問題をさがす */const sol=Array(N*N).fill(0);for(let r=0;r<N;r++)sol[r*N+P[r]]=1;return {N,seed,reg,giv:Array(N*N).fill(0),sol}}
+        if(uniq&&(hard?(logicSolve(N,reg,1).ok&&(att>=1500||!logicSolve(N,reg,0).ok)):logicSolve(N,reg,att<3000?0:1).ok)){/* 11/29 まず「1か所しかない」だけで解ける問題をさがす */const sol=Array(N*N).fill(0);for(let r=0;r<N;r++)sol[r*N+P[r]]=1;return {N,seed,reg,giv:Array(N*N).fill(0),sol}}
       }
     }
     let best=null;
@@ -375,7 +375,8 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   let puz=null,grid=[],tool=1,hist=[],elapsed=0,lastTick=0,won=false,cells=[],pen=0;
   let prog={stage:1,total:0,grid:null,elapsed:0,pen:0,nick:''};
 
-  const sizeOf=st=>st<=5?5:st<=15?6:st<=30?7:st<=50?8:9;   // 11/29 ゆっくり大きくなるように
+  const sizeOf=st=>st<=5?5:st<=15?6:st<=30?7:st<=50?8:st<=110?9:10;   // 11/29 ゆっくり大きくなるように
+  const hardOf=st=>st>80;   /* 81面からは、むずかしい解き方が必要な問題 */
   const seedOf=st=>(st*7919+104729)>>>0;
   try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.stage)prog=Object.assign(prog,o)}catch(e){}
   const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
@@ -387,9 +388,10 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   const DOG='<svg viewBox="0 0 40 40" class="dog"><use href="#dog"/></svg>',DOGS='<svg viewBox="0 0 40 40" class="dog"><use href="#dogSmile"/></svg>';
   const say=(t,cls)=>{msg.className='msg'+(cls?' '+cls:'');msg.textContent=t};
   const shake=b=>{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong')};
+  const levelOf=st=>st<=80?sizeOf(st)-4:st<=110?6:7+Math.floor((st-111)/40);   /* 11/29 レベルは終わりなく上がる */
   const isBonus=st=>st%10===0;                       // 10面ごとにボーナスステージ
   const limitOf=N=>N*N*3;                             // ボーナスの制限時間（秒）
-  const showTop=st=>{const n=sizeOf(st);$('stageLbl').textContent='レベル'+(n-4)+'・ステージ '+st+'（'+n+'×'+n+'）'+(isBonus(st)?' ⭐ボーナス':'');$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点'};
+  const showTop=st=>{const n=sizeOf(st);$('stageLbl').textContent='レベル'+levelOf(st)+'・ステージ '+st+'（'+n+'×'+n+'）'+(isBonus(st)?' ⭐ボーナス':'');$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点'};
   const scoreOf=(N,sec,p)=>Math.max(10,N*N*10+Math.max(0,Math.round((N*N*8-sec)*2))-p);
 
   function build(){
@@ -581,11 +583,26 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     else if(nv===3)sfx('x');else sfx('erase');
   }
 
+  /* 11/29 大きい問題は作るのに時間がかかるので、遊んでいる間に次の問題を裏で作っておく */
+  const pre={};let wk=null,waitFor=null;
+  const makeNow=st=>pre[st]||genPuzzle(sizeOf(st),seedOf(st),true,hardOf(st));
+  try{
+    wk=new Worker(URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{const s=e.data;postMessage([s[0],PomeCore.genPuzzle(s[1],s[2],true,s[3])])}'],{type:'text/javascript'})));
+    wk.onmessage=e=>{pre[e.data[0]]=e.data[1];if(waitFor&&waitFor[0]===e.data[0]){const f=waitFor[1];waitFor=null;f(e.data[1])}};
+    wk.onerror=()=>{wk=null;if(waitFor){const w=waitFor;waitFor=null;w[1](makeNow(w[0]))}};
+  }catch(e){wk=null}
+  const ask=st=>{if(wk&&!pre[st])wk.postMessage([st,sizeOf(st),seedOf(st),hardOf(st)])};
+  function getPuz(st,cb){
+    if(pre[st]||!wk||sizeOf(st)<9){setTimeout(()=>cb(makeNow(st)),30);return}
+    waitFor=[st,cb];ask(st);
+  }
+
   function start(resume){
     const st=prog.stage,N=sizeOf(st);
     doneReg=null;say('問題を作っています…');$('next').disabled=true;showTop(st);$('cmp').textContent='';
-    setTimeout(()=>{
-      puz=genPuzzle(N,seedOf(st),true);
+    getPuz(st,p=>{
+      if(prog.stage!==st)return;
+      puz=p;delete pre[st];if(sizeOf(st+1)>=9)ask(st+1);
       const g=resume&&prog.gv===3&&prog.grid&&prog.grid.length===N*N?prog.grid:null;prog.gv=3;
       grid=g?g.slice():puz.giv.slice();
       for(let i=0;i<N*N;i++)if(puz.giv[i])grid[i]=1;
@@ -593,7 +610,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       timerEl.textContent=isBonus(st)?'のこり '+fmt(Math.max(0,limitOf(N)-elapsed)):fmt(elapsed);
       say(isBonus(st)?'⭐ ボーナスステージ！ '+fmt(limitOf(N))+' 以内にクリアすると点数2倍':'');build();paint();save();
       if(isBonus(st))sfx('area');
-    },30);
+    });
   }
 
   const tools=[...document.querySelectorAll('.tool')];
@@ -669,16 +686,17 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   const dragMark=i=>{
     if(i<0||!drag||drag.seen.has(i))return;drag.seen.add(i);
     if(won||puz.giv[i])return;
-    if(drag.erase){if(grid[i]!==3)return;drag.batch.push([i,3]);grid[i]=0;sfx('erase')}
+    if(drag.clear){if(!grid[i])return;drag.batch.push([i,grid[i]]);grid[i]=0;sfx('erase')}
+    else if(drag.erase){if(grid[i]!==3)return;drag.batch.push([i,3]);grid[i]=0;sfx('erase')}
     else{if(grid[i]!==0)return;drag.batch.push([i,0]);grid[i]=3;sfx('x')}
     paint();
   };
   board.addEventListener('pointerdown',e=>{
-    if(!(e.shiftKey||tool===3)||!puz||won)return;   // 11/29 「いない」を選んでいるときも、なぞって×をまとめて置ける
+    if(!(e.shiftKey||tool===3||tool===0)||!puz||won)return;   // 「けす」を選んでなぞると、まとめて消せる   // 11/29 「いない」を選んでいるときも、なぞって×をまとめて置ける
     const i=cellAt(e.clientX,e.clientY);if(i<0)return;
-    if(!e.shiftKey&&grid[i]===1)return;   // ポメの上は、ふつうのタップとして×にかえる
+    if(!e.shiftKey&&tool===3&&grid[i]===1)return;   // ポメの上は、ふつうのタップとして×にかえる
     e.preventDefault();skipClick=!e.shiftKey;
-    drag={erase:grid[i]===3,batch:[],seen:new Set()};
+    drag={clear:!e.shiftKey&&tool===0,erase:grid[i]===3,batch:[],seen:new Set()};
     say('');dragMark(i);
   });
   const endDrag=()=>{if(!drag)return;if(drag.batch.length){hist.push(drag.batch);save()}drag=null};
