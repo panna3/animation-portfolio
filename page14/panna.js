@@ -49,6 +49,12 @@ class Panna {
     noStroke();
     fill('white');
     circle(this.x,this.y,50);
+    // little ears
+    triangle(this.x-20, this.y-12, this.x-15, this.y-27, this.x-6, this.y-20);
+    triangle(this.x+20, this.y-12, this.x+15, this.y-27, this.x+6, this.y-20);
+    fill('pink');
+    ellipse(this.x-14, this.y+5, 8, 5);
+    ellipse(this.x+14, this.y+5, 8, 5);
     fill('black');
     circle(this.x-7,this.y-3,6);
     circle(this.x+7,this.y-3,6);

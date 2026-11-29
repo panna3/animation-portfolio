@@ -544,6 +544,7 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   // start, when the dogs set off 0.6 s in). Browsers only allow sound after a tap, so it waits for the button,
   // then follows pause and "もう一度流す", and stays quiet once the trip is over.
   const music = new Audio('music.mp3'), sndBtn = document.getElementById('sound');
+  music.volume = 0.45;   // 11/29 Camel Humpsと同じくらいの大きさに
   let soundOn = false;
   sndBtn.addEventListener('click', () => { soundOn = !soundOn; sndBtn.textContent = soundOn ? '♪ 音を消す' : '♪ 音を出す'; syncSound(); });
   function syncSound() {

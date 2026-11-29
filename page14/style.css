@@ -2,49 +2,57 @@ html, body {
   margin: 0;
   padding: 0;
   font-size: 18px;
+  overflow: hidden;
+  background: rgb(225, 235, 245);
+  font-family: sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
 }
 canvas {
   display: block;
   border: none;
   outline: none;
+  touch-action: none;
 }
-#level-up-text {
-  color: pink;
-  font-size: 48px;
-  font-weight: bold;
-  text-align: center;
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  font-size: 18px;
+  color: #444;
+  background: rgba(255, 255, 255, .75);
+  padding: 6px 12px;
+  border-radius: 12px;
   pointer-events: none;
-  z-index: 1000;
-  font-family: sans-serif;
 }
-#score-text {
-  position: absolute;
-  top: 20px;
-  left: 540px; /* canvas is 500px wide + 20px padding */
-  font-size: 16px;
-  font-family: sans-serif;
-}
-#level-text {
-  position: absolute;
-  top: 50px;
-  left: 540px;
-  font-size: 16px;
-}
-#cones-text{
-  position: absolute;
-  top: 80px;
-  left: 540px;
-  font-size: 16px;
-}
-#game-over-text{
-  color: lightblue;
-  font-size: 48px;
-  font-weight: bold;
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  pointer-events: none;
-  z-index: 1000;
-  font-family: sans-serif;
+  background: rgba(225, 235, 245, .9);
+  color: #444;
+  padding: 16px;
+  box-sizing: border-box;
 }
-#instructions-text{
-  font-size: 14px;
+#overlay h1 {
+  color: rgb(240, 120, 150);
+  font-size: 44px;
+  margin: 0 0 12px;
+}
+#overlay p { line-height: 1.6; margin: 6px 0; }
+#overlay .small { font-size: 14px; color: #777; }
+#overlay button {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+  background: rgb(240, 120, 150);
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 36px;
+  cursor: pointer;
 }
