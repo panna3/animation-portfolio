@@ -701,9 +701,13 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   });
   const endDrag=()=>{if(!drag)return;if(drag.batch.length){hist.push(drag.batch);save()}drag=null};
   window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){endDrag();return}/* 11/30 スマホ（LINEなど）はなぞっている間もbuttonsが0になることがあるので、マウスのときだけ */dragMark(cellAt(e.clientX,e.clientY))});
-  ['pointerup','pointercancel','mouseup','blur'].forEach(ev=>window.addEventListener(ev,endDrag));
+  ['pointerup','mouseup','blur'].forEach(ev=>window.addEventListener(ev,endDrag));
+  window.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')endDrag()});
+  /* 11/30 スマホ（LINEのブラウザなど）用：指でなぞったときはtouchの位置で印をつける */
+  board.addEventListener('touchmove',e=>{if(!drag)return;e.preventDefault();const t=e.touches[0];if(t)dragMark(cellAt(t.clientX,t.clientY))},{passive:false});
+  ['touchend','touchcancel'].forEach(ev=>board.addEventListener(ev,endDrag));
   document.addEventListener('mouseleave',endDrag);
-  board.addEventListener('lostpointercapture',endDrag);
+  board.addEventListener('lostpointercapture',e=>{if(e.pointerType==='mouse')endDrag()});
 
   // ランキング（db）
   let db=null,myId=null,canWrite=true;
