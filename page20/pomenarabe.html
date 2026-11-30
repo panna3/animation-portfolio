@@ -145,12 +145,12 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 
   <div class="board" id="board" aria-label="マス目"></div>
 
-  <div class="tools" role="group" aria-label="置くもの">
+  <div class="tools" role="group" aria-label="置くもの" hidden>
     <button class="tool" id="tool1" data-t="1"><svg viewBox="0 0 40 40" class="dog"><use href="#dog"/></svg>ポメ</button>
     <button class="tool" id="tool3" data-t="3"><span class="big">×</span>いない</button>
     <button class="tool" id="tool0" data-t="0"><span class="big">⌫</span>けす</button>
   </div>
-  <p class="pchint">「いない」を選んでなぞると <b>×</b> をまとめて置けます。「けす」を選んでなぞると、まとめて消せます<span class="pconly">（パソコンは <b>Shift</b>＋なぞりでもOK）</span></p>
+  <p class="pchint">タップするたびに <b>×</b> → ポメ → 空。なぞると <b>×</b> をまとめて置けます（<b>×</b> からなぞると消せます）</p>
 
   <div class="actions">
     <button class="btn" id="undo">1つもどす</button>
@@ -575,7 +575,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   function tap(i){
     if(won||puz.giv[i])return;
     clearHL();
-    const nv=grid[i]===tool?0:tool;
+    const nv=grid[i]===0?3:(grid[i]===3?1:0);   // 11/30 Meowdokuと同じ：タップで × → ポメ → 空
     if(nv===grid[i])return;
     hist.push([[i,grid[i]]]);grid[i]=nv;
     say('');paint();save();
@@ -684,7 +684,9 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   let drag=null;
   const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.cell');return c?+c.id.slice(5):-1};
   const dragMark=i=>{
-    if(i<0||!drag||drag.seen.has(i))return;drag.seen.add(i);
+     if(i<0||!drag)return;
+     if(!drag.active){if(i===drag.start)return;drag.active=true;skipClick=true;say('');dragMark(drag.start)}
+     if(drag.seen.has(i))return;drag.seen.add(i);
     if(won||puz.giv[i])return;
     if(drag.clear){if(!grid[i])return;drag.batch.push([i,grid[i]]);grid[i]=0;sfx('erase')}
     else if(drag.erase){if(grid[i]!==3)return;drag.batch.push([i,3]);grid[i]=0;sfx('erase')}
@@ -692,12 +694,12 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     paint();
   };
   board.addEventListener('pointerdown',e=>{
-    if(!(e.shiftKey||tool===3||tool===0)||!puz||won)return;   // 「けす」を選んでなぞると、まとめて消せる   // 11/29 「いない」を選んでいるときも、なぞって×をまとめて置ける
+    if(!puz||won)return;
+    skipClick=false;
     const i=cellAt(e.clientX,e.clientY);if(i<0)return;
-    if(!e.shiftKey&&tool===3&&grid[i]===1)return;   // ポメの上は、ふつうのタップとして×にかえる
-    e.preventDefault();skipClick=!e.shiftKey;
-    drag={clear:!e.shiftKey&&tool===0,erase:grid[i]===3,batch:[],seen:new Set()};
-    say('');dragMark(i);
+    e.preventDefault();
+    // 11/30 となりのマスまで動いたら「なぞる」。動かなければふつうのタップ（× → ポメ → 空）
+    drag={clear:false,erase:grid[i]===3,batch:[],seen:new Set(),start:i,active:false};
   });
   const endDrag=()=>{if(!drag)return;if(drag.batch.length){hist.push(drag.batch);save()}drag=null};
   window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){endDrag();return}/* 11/30 スマホ（LINEなど）はなぞっている間もbuttonsが0になることがあるので、マウスのときだけ */dragMark(cellAt(e.clientX,e.clientY))});
