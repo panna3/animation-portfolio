@@ -46,7 +46,11 @@ svg.hop{overflow:visible}
 .mini .dog{width:100%}
 .choice .mini{width:96px}
 .choice .dog.zs{width:18%}.choice .dog.zm{width:30%}.choice .dog.zl{width:46%}
-.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fig{display:block;width:100%;height:auto}
+.cell .fig{width:92%}
+.choice{padding:6px!important;min-height:0!important}
+.choice .fig{width:100%;max-width:96px}
 .choice{font:inherit;font-size:1.2rem;font-weight:800;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 8px;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;min-height:64px}
 .choice:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .choice.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -121,37 +125,147 @@ svg.hop{overflow:visible}
   const dogs=(n,c)=>Array.from({length:n},()=>dog(c)).join('');
   const arrow=d=>`<span style="display:inline-block;transform:rotate(${d}deg)">➜</span>`;
 
-  // 問題（やさしい順）。type: seq=数列 / mat=3×3 / odd=なかま外れ
-  // ポメのかき方：n=何匹 c=色(w白 c クリーム b茶) f=顔(dog/smile/sad) z=大きさ(S/M/L)
-  const P=(n=1,c='w',f='dog',z='')=>Array.from({length:n},()=>'<svg viewBox="0 0 40 40" class="dog '+(z==='S'?'zs':z==='M'?'zm':z==='L'?'zl':'')+'" style="color:'+COL[c]+'"><use href="#'+f+'"/></svg>').join('');
-  const A=d=>arrow(d);
-  const mini=k=>'<div class="mini">'+Array.from({length:9},(_,j)=>'<i>'+(j===k?P(1,'w','dog'):'')+'</i>').join('')+'</div>';
-  // 問題（やさしい順）。type: seq=数列 / grid=3×3 / odd=なかま外れ
-  const ALL=[
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1),P(2),P(3),P(2),P(3),P(4),P(3),P(4),null],ch:[P(3),P(4),P(5),P(6)],a:2,why:'右に1つ進むと、ポメが1匹ふえます。下に1つ進んでも、1匹ふえます。だから4 + 1 = 5匹'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[3,6,12,24,'?'],ch:['30','36','48','52'],a:2,why:'2倍ずつになっています。24 × 2 = 48'},
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1,'w'),P(1,'c'),P(1,'b'),P(1,'c'),P(1,'b'),P(1,'w'),P(1,'b'),P(1,'w'),null],ch:[P(1,'w'),P(1,'c'),P(1,'b'),P(2,'c')],a:1,why:'どの行にも、どの列にも、白・クリーム・茶色のポメが1匹ずつ。3行目にないのはクリームです'},
-    {type:'grid',kind:'ポメの大きさ',q:'？に入るのは？',cells:[P(1,'w','dog','S'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(1,'w','dog','S'),P(1,'w','dog','L'),P(1,'w','dog','S'),null],ch:[P(1,'w','dog','S'),P(1,'w','dog','M'),P(1,'w','dog','L'),P(2,'w','dog','S')],a:1,why:'どの行にも、どの列にも、小・中・大のポメが1匹ずつ。3行目にないのは中くらいのポメです'},
-    {type:'odd',kind:'なかま外れ',q:'1つだけ、なかまじゃないのは？',ch:['いぬ','ねこ','うさぎ','すずめ'],a:3,why:'すずめだけ鳥です。ほかは毛の生えた動物（ほにゅう類）です'},
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1,'w'),P(2,'w'),P(3,'w'),P(1,'c'),P(2,'c'),P(3,'c'),P(1,'b'),P(2,'b'),null],ch:[P(3,'c'),P(2,'b'),P(3,'b'),P(4,'b')],a:2,why:'行ごとに色がそろっていて（白・クリーム・茶色）、列ごとに数がそろっています（1・2・3匹）。だから茶色が3匹'},
-    {type:'grid',kind:'矢印のならび',q:'？に入るのは？',cells:[A(0),A(90),A(180),A(90),A(180),A(270),A(180),A(270),null],ch:[A(0),A(90),A(180),A(270)],a:0,why:'右に1つ進むと、矢印が右回りに90度まわります。上向きの次は、右向き（→）です'},
-    {type:'grid',kind:'ポメの顔',q:'？に入るのは？',cells:[P(1,'w','dog'),P(1,'w','smile'),P(1,'w','sad'),P(1,'w','smile'),P(1,'w','sad'),P(1,'w','dog'),P(1,'w','sad'),P(1,'w','dog'),null],ch:[P(1,'w','dog'),P(1,'w','smile'),P(1,'w','sad'),P(1,'c','smile')],a:1,why:'どの行にも、どの列にも、ふつう・にこにこ・しょんぼりの顔が1つずつ。3行目にないのは、白のにこにこです'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[1,3,6,10,'?'],ch:['13','14','15','16'],a:2,why:'ふえる数が 2、3、4…と1つずつ大きくなります。10 + 5 = 15'},
-    {type:'grid',kind:'ポメのいる場所',q:'？に入るのは？',cells:[mini(0),mini(1),mini(2),mini(3),mini(4),mini(5),mini(6),mini(7),null],ch:[mini(6),mini(8),mini(2),mini(4)],a:1,why:'ポメが1マスずつ右に動いて、はしまで行くと次の段に下ります。下の段のまん中の次は、右下のすみです'},
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(1),P(2),P(3),P(2),P(3),P(5),P(3),P(5),null],ch:[P(6),P(7),P(8),P(9)],a:2,why:'どの行も、左と真ん中をたすと右になります（1+2=3、2+3=5）。3 + 5 = 8匹'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[2,6,12,20,'?'],ch:['26','28','30','32'],a:2,why:'ふえる数が +4、+6、+8…と2ずつ大きくなっています。20 + 10 = 30。1×2、2×3、3×4…と考えても 5 × 6 = 30 になります'},
-    {type:'grid',kind:'矢印のならび',q:'？に入るのは？',cells:[A(90),A(0),A(270),A(180),A(90),A(0),A(270),A(180),null],ch:[A(0),A(90),A(180),A(270)],a:1,why:'右に1つ進むと、矢印が左回りに90度まわります。下に1つ進むと、右回りに90度まわります。だから下向き（↓）'},
-    {type:'odd',kind:'なかま外れ',q:'1つだけ、なかまじゃない数は？',ch:['3','5','9','11'],a:2,why:'9だけ 3×3 で割りきれます。ほかは1とその数でしか割れない数（素数）です'},
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(5),P(2),P(3),P(6),P(1),P(5),P(4),P(3),null],ch:[P(1),P(2),P(3),P(7)],a:0,why:'どの行も、左から真ん中をひくと右になります（5−2=3、6−1=5）。4 − 3 = 1匹'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[1,1,2,3,5,8,'?'],ch:['11','12','13','16'],a:2,why:'前の2つをたした数です。5 + 8 = 13'},
-    {type:'grid',kind:'ポメの色と顔',q:'？に入るのは？',cells:[P(1,'w','dog'),P(1,'c','dog'),P(1,'b','dog'),P(1,'w','smile'),P(1,'c','smile'),P(1,'b','smile'),P(1,'w','sad'),P(1,'c','sad'),null],ch:[P(1,'b','smile'),P(1,'c','sad'),P(1,'b','sad'),P(1,'b','dog')],a:2,why:'列ごとに色がそろっていて（白・クリーム・茶色）、行ごとに顔がそろっています（ふつう・にこにこ・しょんぼり）。だから茶色のしょんぼり'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[5,10,8,16,14,'?'],ch:['12','24','28','30'],a:2,why:'「2倍する」と「2をひく」をくりかえしています。14 × 2 = 28'},
-    {type:'seq',kind:'数のならび',q:'？に入る数は？',seq:[3,5,9,17,'?'],ch:['25','31','33','34'],a:2,why:'ふえる数が +2、+4、+8…と2倍ずつになっています。17 + 16 = 33。「2倍して1をひく」と考えても 17 × 2 − 1 = 33 になります'},
-    {type:'grid',kind:'ポメのならび',q:'？に入るのは？',cells:[P(2,'w'),P(1,'c'),P(3,'b'),P(1,'b'),P(3,'w'),P(2,'c'),P(3,'c'),P(2,'b'),null],ch:[P(1,'w'),P(2,'w'),P(1,'c'),P(3,'w')],a:0,why:'どの行にも、どの列にも、1匹・2匹・3匹が1つずつ、白・クリーム・茶色も1つずつ。3行目にないのは「1匹」と「白」です'}
+  // 11/30 図形の問題30問（3×3＋6択）。法則の種類だけ参考にして、形・ポメで作ったオリジナル。まちがいの選択肢は答えを1か所だけ変えて自動で作る
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const SH=['pom','heart','star','circle','square','tri'],FL=['w','c','k'],RS=['pom','heart','tri','arr'];
+  const SHN={pom:'ポメ',heart:'ハート',star:'星',circle:'丸',square:'四角',tri:'三角',arr:'矢印'},FLN={w:'白',c:'クリーム',k:'茶色'};
+  const SYM={circle:1,square:90,star:72,tri:120,heart:360,pom:360,arr:360};
+  const md=(a,m)=>((a%m)+m)%m;
+  const pickN=(R,a,n)=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b.slice(0,n)};
+  const ri=(R,n)=>Math.floor(R()*n);
+  function shp(t,x,y,d,r,f){
+    const st=f==='k'?'fill="#8a5a3b" stroke="#5e3d27"':f==='c'?'fill="#f3d9a8" stroke="#b9925a"':'fill="#fff" stroke="#2b2a33"';
+    const h=d/2;let s='';
+    if(t==='pom')return '<g transform="translate('+x+' '+y+') rotate('+r+')"><use href="#dog" x="'+(-h)+'" y="'+(-h)+'" width="'+d+'" height="'+d+'" style="color:'+(f==='k'?'#b07a4f':f==='c'?'#f3d9a8':'#fffdf8')+'"/></g>';
+    if(t==='circle')s='<circle r="'+(h*.85)+'"/>';
+    if(t==='square')s='<rect x="'+(-h*.78)+'" y="'+(-h*.78)+'" width="'+(h*1.56)+'" height="'+(h*1.56)+'" rx="2"/>';
+    if(t==='tri')s='<polygon points="0,'+(-h*.95)+' '+(h*.92)+','+(h*.7)+' '+(-h*.92)+','+(h*.7)+'"/>';
+    if(t==='star'){const p=[];for(let k=0;k<10;k++){const a=Math.PI*k/5-Math.PI/2,q=k%2?h*.42:h*.95;p.push((q*Math.cos(a)).toFixed(1)+','+(q*Math.sin(a)).toFixed(1))}s='<polygon points="'+p.join(' ')+'"/>'}
+    if(t==='heart')s='<path d="M0 '+(h*.8)+' C'+(-h*1.15)+' '+(-h*.05)+' '+(-h*.55)+' '+(-h*1.05)+' 0 '+(-h*.4)+' C'+(h*.55)+' '+(-h*1.05)+' '+(h*1.15)+' '+(-h*.05)+' 0 '+(h*.8)+'Z"/>';
+    if(t==='arr')s='<polygon points="0,'+(-h*.95)+' '+(h*.7)+','+(-h*.1)+' '+(h*.27)+','+(-h*.1)+' '+(h*.27)+','+(h*.95)+' '+(-h*.27)+','+(h*.95)+' '+(-h*.27)+','+(-h*.1)+' '+(-h*.7)+','+(-h*.1)+'"/>';
+    return '<g transform="translate('+x+' '+y+') rotate('+r+')" '+st+' stroke-width="2.4" stroke-linejoin="round">'+s+'</g>';
+  }
+  const LAY={1:[4],2:[3,5],3:[3,4,5],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,1,2,6,7,8]};
+  const SZ=[30,46,66];
+  // p: {k:'obj',t,f,r,s} 1つ / {k:'cnt',t,f,n,r} n個 / {k:'pos',it:[{t,f,p}]} 小さいマスの中 / {k:'bits',n,b} 黒いマスのもよう
+  function fig(p){
+    let s='<svg viewBox="0 0 90 90" class="fig" aria-hidden="true">';
+    if(p.k==='obj')s+=shp(p.t,45,45,SZ[p.s==null?1:p.s],p.r||0,p.f);
+    if(p.k==='cnt')LAY[p.n].forEach(q=>{s+=shp(p.t,15+30*(q%3),15+30*Math.floor(q/3),23,p.r||0,p.f)});
+    if(p.k==='pos'){const n=p.n||3,w=87/n;for(let q=0;q<n*n;q++)s+='<rect x="'+(2+w*(q%n))+'" y="'+(2+w*Math.floor(q/n))+'" width="'+(w-2)+'" height="'+(w-2)+'" rx="4" fill="#e3e9f0"/>';p.it.forEach(o=>{s+=shp(o.t,1+w/2+w*(o.p%n),1+w/2+w*Math.floor(o.p/n),o.t==='square'?w*1.05:w*.9,o.r||0,o.f)})}
+    if(p.k==='bits'){const n=p.n,w=84/n;p.b.forEach((v,q)=>{s+='<rect x="'+(3+w*(q%n)+1)+'" y="'+(3+w*Math.floor(q/n)+1)+'" width="'+(w-2)+'" height="'+(w-2)+'" rx="3" fill="'+(v?'#8a5a3b':'#e3e9f0')+'"/>'})}
+    return s+'</svg>';
+  }
+  function key(p){
+    const it=o=>[o.t,o.f,md(o.r||0,SYM[o.t])].join(',');
+    if(p.k==='obj')return 'o'+it(p)+','+(p.s==null?1:p.s);
+    if(p.k==='cnt')return 'c'+it(p)+','+p.n;
+    if(p.k==='pos')return 'p'+p.it.map(o=>it(o)+'@'+o.p).sort().join('|');
+    return 'b'+p.n+p.b.join('');
+  }
+  const cl=p=>JSON.parse(JSON.stringify(p));
+  const rotB=(b,n)=>b.map((v,i)=>b[(n-1-i%n)*n+Math.floor(i/n)]);
+  function mutate(R,p,g){
+    const q=cl(p),other=(a,v)=>{const c=a.filter(x=>x!==v);return c[ri(R,c.length)]};
+    if(p.k==='bits'){const n=p.n,op=ri(R,5);
+      if(op===0||op===4){const z=ri(R,n*n);q.b[z]^=1;if(op===4){const z2=ri(R,n*n);if(z2!==z)q.b[z2]^=1}}
+      if(op===1)q.b=rotB(q.b,n);
+      if(op===2)q.b=p.b.map((v,i)=>p.b[Math.floor(i/n)*n+(n-1-i%n)]);
+      if(op===3)q.b=q.b.map(v=>v^1);
+      return q}
+    if(p.k==='pos'){const o=q.it[ri(R,q.it.length)],op=ri(R,3);
+      if(op===0){const used=q.it.map(x=>x.p),nn=(q.n||3)*(q.n||3);const fr=[...Array(nn).keys()].filter(x=>!used.includes(x));o.p=fr[ri(R,fr.length)]}
+      if(op===1)o.f=other(FL,o.f);
+      if(op===2)o.t=other(g.sh||SH,o.t);
+      return q}
+    const ops=['t','f'];if(g.rot)ops.push('r','r');if(p.k==='cnt')ops.push('n','n');if(g.size)ops.push('s','s');
+    const op=ops[ri(R,ops.length)];
+    if(op==='t')q.t=other(g.sh||(g.rot?RS:SH),q.t);
+    if(op==='f')q.f=other(FL,q.f);
+    if(op==='r')q.r=(q.r||0)+(g.r45?[45,90,135,180,225,270,315]:[90,180,270])[ri(R,g.r45?7:3)];
+    if(op==='n'){const c=[q.n-1,q.n+1].filter(x=>x>=1&&x<=6);q.n=c[ri(R,c.length)]}
+    if(op==='s')q.s=other([0,1,2],q.s==null?1:q.s);
+    return q;
+  }
+  const randB=(R,n,d=.45)=>{let b;do{b=Array.from({length:n*n},()=>R()<d?1:0)}while(b.every(v=>!v)||b.every(v=>v));return b};
+  const B=(n,b)=>({k:'bits',n,b});
+  const G={
+    rowSame(R){const s=pickN(R,SH,3),f=pickN(R,FL,3);return{kind:'かたち',P:[0,1,2].flatMap(r=>[0,1,2].map(()=>({k:'obj',t:s[r],f:f[r]}))),why:'横の列は、3つとも同じです。3行目は'+FLN[f[2]]+'の'+SHN[s[2]]}},
+    colSame(R){const f=pickN(R,FL,3);return{kind:'いろ',sh:['pom','heart','star'],P:[0,1,2].flatMap(()=>[0,1,2].map(c=>({k:'obj',t:'pom',f:f[c]}))),why:'縦の列は、3つとも同じ色のポメです。右の列は'+FLN[f[2]]+'のポメ'}},
+    countRow(R){const s=pickN(R,SH,3),f=FL[ri(R,3)];return{kind:'かず',P:[0,1,2].flatMap(r=>[1,2,3].map(n=>({k:'cnt',t:s[r],f,n}))),why:'右に1つ進むと、1つずつふえます（1→2→3）。3行目は'+SHN[s[2]]+'が3つ'}},
+    fillProg(R){const s=pickN(R,SH,3);return{kind:'いろ',P:[0,1,2].flatMap(r=>FL.map(f=>({k:'obj',t:s[r],f}))),why:'右に進むと、白→クリーム→茶色と色がこくなります。3行目は茶色の'+SHN[s[2]]}},
+    diagSame(R){const s=pickN(R,SH,3),f=pickN(R,FL,3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){const k=md(c-r,3);P.push({k:'obj',t:s[k],f:f[k]})}return{kind:'かたち',P,why:'左上から右下へのななめの線には、同じものがならびます。右下は左上・真ん中と同じ'}},
+    latinShape(R){const s=pickN(R,SH,3),f=FL[ri(R,3)],P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:s[(r+c)%3],f});return{kind:'かたち',P,why:'どの行にも、どの列にも、'+s.map(x=>SHN[x]).join('・')+'が1つずつ。3行目にないのは'+SHN[s[1]]}},
+    sizeProg(R){const s=pickN(R,SH,3);return{kind:'大きさ',size:1,P:[0,1,2].flatMap(r=>[0,1,2].map(z=>({k:'obj',t:s[r],f:'c',s:z}))),why:'右に進むと、小→中→大と大きくなります。3行目は大きい'+SHN[s[2]]}},
+    latinFillPom(R){const o=pickN(R,FL,3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:'pom',f:o[(r+2*c)%3]});return{kind:'いろ',sh:['pom','heart','star'],P,why:'どの行にも、どの列にも、白・クリーム・茶色のポメが1匹ずつ。3行目にないのは'+FLN[o[0]]+'のポメ'}},
+    rotStep(R){const st=pickN(R,[0,90,180,270],3),t=R()<.5?'arr':'heart',P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t,f:'k',r:st[r]+90*c});return{kind:'まわる',rot:1,P,why:'右に1つ進むごとに、右回りに90°まわります'}},
+    count2D(R){const t=SH[ri(R,6)],f=FL[ri(R,3)],P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'cnt',t,f,n:r+c+1});return{kind:'かず',P,why:'右に1つ進んでも、下に1つ進んでも、1つふえます。右下は5つ'}},
+    moveCW(R,step){const Bd=[0,1,2,5,8,7,6,3],s0=ri(R,8),t=step===1?'pom':'star',P=[];for(let k=0;k<9;k++)P.push({k:'pos',it:[{t,f:'k',p:Bd[md(s0+k*step,8)]}]});return{kind:'うごく',P,why:'左上から順に見ると、'+SHN[t]+'がまわりのマスを'+(step>0?'時計回り':'反時計回り')+'に'+Math.abs(step)+'マスずつ進みます'}},
+    twoAttr(R){const s=pickN(R,SH,3),f=pickN(R,FL,3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:s[r],f:f[c]});return{kind:'かたちといろ',P,why:'形は横の列ごと、色は縦の列ごとにそろっています。右下は'+FLN[f[2]]+'の'+SHN[s[2]]}},
+    rotCCW(R){const st=pickN(R,[0,90,180,270],3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:'pom',f:'c',r:st[r]-90*c});return{kind:'まわる',sh:['pom','heart'],rot:1,P,why:'右に1つ進むごとに、ポメが左回りに90°まわります'}},
+    latinSF(R){const s=pickN(R,SH,3),f=pickN(R,FL,3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:s[(r+c)%3],f:f[(r+2*c)%3]});return{kind:'かたちといろ',P,why:'どの行・どの列にも、3つの形と3つの色が1つずつ。3行目にない形と色を合わせると'+FLN[f[0]]+'の'+SHN[s[1]]}},
+    moveDiag(R){const x0=ri(R,3),y0=ri(R,3),P=[];for(let k=0;k<9;k++)P.push({k:'pos',it:[{t:'heart',f:'k',p:md(y0+k,3)*3+md(x0+k,3)}]});return{kind:'うごく',P,why:'左上から順に見ると、ハートが右下へななめに1マスずつ動きます（はしまで行くと反対側から出てきます）'}},
+    sumCount(R,fill){const s=pickN(R,SH,3),P=[];for(let r=0;r<3;r++){let a,b;do{a=1+ri(R,3);b=1+ri(R,3)}while(a+b>6);[a,b,a+b].forEach((n,c)=>P.push({k:'cnt',t:s[r],f:fill?FL[c]:'w',n}))}return{kind:'かず',P,why:'どの行も、左と真ん中の数をたすと右の数になります'+(fill?'。色は縦の列ごとにそろっています':'')}},
+    rot45(R){const st=pickN(R,[0,45,90,135,180,225,270,315],3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:'arr',f:'c',r:st[r]+45*c});return{kind:'まわる',rot:1,r45:1,P,why:'右に1つ進むごとに、矢印が右回りに45°（8分の1回り）まわります'}},
+    latinCnt(R){const s=pickN(R,SH,3),f=FL[ri(R,3)],P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'cnt',t:s[(r+c)%3],f,n:[1,2,3][(r+2*c)%3]});return{kind:'かたちとかず',P,why:'どの行・どの列にも、3つの形と、1つ・2つ・3つが1回ずつ出てきます'}},
+    moveTwo(R,diag){const Bd=[0,1,2,5,8,7,6,3];let P;for(let tr=0;tr<300;tr++){const a=ri(R,8),b=ri(R,8),x0=ri(R,3),y0=ri(R,3);P=[];let ok=true;for(let k=0;k<9;k++){const p1=Bd[(a+k)%8],p2=diag===2?Bd[(b+3*k)%8]:diag?md(y0+k,3)*3+md(x0+k,3):Bd[md(b-k,8)];if(p1===p2)ok=false;P.push({k:'pos',it:[{t:'pom',f:'w',p:p1},{t:'heart',f:'k',p:p2}]})}if(ok)break}return{kind:'うごく',sh:['pom','heart','star'],P,why:diag===2?'ポメもハートも、まわりのマスを時計回りに進みます。ポメは1マスずつ、ハートは3マスずつです':diag?'ポメは時計回りに1マスずつ、ハートは右下へななめに1マスずつ動きます':'ポメは時計回りに、ハートは反時計回りに、まわりのマスを1マスずつ進みます'}},
+    countRot(R){const st=pickN(R,[0,90,180,270],3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'cnt',t:'arr',f:'k',n:c+1,r:st[r]});return{kind:'かずとむき',rot:1,sh:['arr','heart','tri'],P,why:'数は右に進むと1つずつふえ、矢印の向きは横の列ごとにそろっています'}},
+    latin3(R,rot){const f=pickN(R,FL,3),P=[];
+      if(rot){const rr=pickN(R,[0,90,180,270],3);for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:'arr',f:f[(r+c)%3],r:rr[(r+2*c)%3],s:[0,1,2][(2*r+c)%3]});return{kind:'3つのルール',rot:1,size:1,sh:['arr','heart','tri'],P,why:'色・向き・大きさのどれも、どの行にもどの列にも3種類が1回ずつ出てきます'}}
+      const s=pickN(R,SH,3);for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'cnt',t:s[(r+c)%3],f:f[(r+2*c)%3],n:[1,2,3][(2*r+c)%3]});return{kind:'3つのルール',P,why:'形・色・数のどれも、どの行にもどの列にも3種類が1回ずつ出てきます'}},
+    rotFill(R){const st=pickN(R,[0,90,180,270],3),f=pickN(R,FL,3),P=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)P.push({k:'obj',t:'pom',f:f[r],r:st[r]+90*c});return{kind:'まわるといろ',sh:['pom','heart'],rot:1,P,why:'右に進むごとにポメが右回りに90°まわり、色は横の列ごとにそろっています'}},
+    blocks(R,n,cnt,force){const D=[[1,0,'右へ'],[0,1,'下へ'],[-1,0,'左へ'],[0,-1,'上へ'],[1,1,'右下へななめに'],[-1,1,'左下へななめに'],['cw',0,'まわりのマスを時計回りに']];
+      const Bd=[];for(let x=0;x<n;x++)Bd.push(x);for(let y=1;y<n;y++)Bd.push(y*n+n-1);for(let x=n-2;x>=0;x--)Bd.push((n-1)*n+x);for(let y=n-2;y>0;y--)Bd.push(y*n);
+      const col=pickN(R,FL,cnt);let P,ds;
+      for(let tr=0;tr<500;tr++){ds=force?pickN(R,force.map(k=>D[k]),cnt):pickN(R,D,cnt);const st=ds.map(d=>d[0]==='cw'?ri(R,Bd.length):ri(R,n*n));P=[];let ok=true;
+        for(let k=0;k<9;k++){const ps=ds.map((d,j)=>d[0]==='cw'?Bd[(st[j]+k)%Bd.length]:md(Math.floor(st[j]/n)+d[1]*k,n)*n+md(st[j]%n+d[0]*k,n));if(new Set(ps).size<cnt)ok=false;P.push({k:'pos',n,it:ps.map((q,j)=>({t:'square',f:col[j],p:q}))})}
+        if(ok)break}
+      return{kind:'ブロックの移動',sh:['square','circle'],P,why:'左上から順に見ると、'+ds.map((d,j)=>FLN[col[j]]+'のブロックは'+d[2]).join('、')+'、それぞれ1マスずつ動きます（はしからはみ出たら反対側から出てきます）'}},
+    bits(R,n,op){const P=[],alt=[];
+      // op: 'or' 'xor' 'and' 'comp' 'rot' 'shift' 'down' 'mirror' / 組み合わせ 'or+rot' 'xor+shift' など（重ねてから動かす）
+      const OP={or:(x,y)=>x|y,and:(x,y)=>x&y,xor:(x,y)=>x^y,xnor:(x,y)=>1-(x^y),nor:(x,y)=>1-(x|y),nand:(x,y)=>1-(x&y)};
+      const sh=(b,dx,dy)=>b.map((v,i)=>b[md(Math.floor(i/n)-dy,n)*n+md(i%n-dx,n)]);
+      const POST={rot:b=>rotB(b,n),shift:b=>sh(b,1,0),down:b=>sh(b,0,1),flip:b=>b.map((v,i)=>b[(n-1-Math.floor(i/n))*n+i%n]),mirror:b=>b.map((v,i)=>b[Math.floor(i/n)*n+(n-1-i%n)])};
+      const [base,post]=op.split('+');
+      const J=b=>b.join('');
+      for(let r=0;r<3;r++){let a,b,c,ok=false;
+        for(let tr=0;tr<1500&&!ok;tr++){a=randB(R,n);b=randB(R,n);
+          if(op==='rot'){b=rotB(a,n);c=rotB(b,n);ok=J(b)!==J(a)&&J(c)!==J(a)}
+          else if(op==='shift'||op==='down'){const f=POST[op];b=f(a);c=f(b);ok=J(b)!==J(a)&&J(c)!==J(a)}
+          else if(op==='mirror'){b=POST.mirror(a);c=POST.flip(b);ok=J(b)!==J(a)&&J(c)!==J(b)&&J(c)!==J(a)}
+          else if(op==='comp'){const ord=pickN(R,[...Array(n*n).keys()],n*n),k1=2+ri(R,n*n-5),k2=2+ri(R,n*n-k1-3);a=Array(n*n).fill(0);b=Array(n*n).fill(0);ord.slice(0,k1).forEach(z=>a[z]=1);ord.slice(k1,k1+k2).forEach(z=>b[z]=1);c=a.map((v,i)=>1-(v|b[i]));ok=c.some(v=>v)}
+          else{const m=a.map((v,i)=>OP[base](v,b[i]));c=post?POST[post](m):m;
+            const ov=a.some((v,i)=>v&&b[i]),ao=a.some((v,i)=>v&&!b[i]),bo=b.some((v,i)=>v&&!a[i]);
+            ok=c.some(v=>v)&&c.some(v=>!v)&&ov&&ao&&bo&&(!post||J(c)!==J(m))}}
+        P.push(B(n,a),B(n,b),B(n,c));
+        if(r===2&&OP[base]){['or','and','xor','xnor','nor','nand'].forEach(o=>{const m=a.map((v,i)=>OP[o](v,b[i]));alt.push(B(n,m));if(post){alt.push(B(n,POST[post](m)));Object.keys(POST).forEach(k=>{if(k!==post)alt.push(B(n,POST[k](a.map((v,i)=>OP[base](v,b[i])))))})}})}
+      }
+      const BASE={xnor:'左と真ん中を重ねて、同じ色どうし（茶と茶、白と白）のマスを茶色、ちがう色のマスを白にします',nor:'左と真ん中を重ねて、両方とも白いマスだけを茶色にします',nand:'左と真ん中を重ねて、両方とも茶色のマスだけを白にし、ほかは茶色にします',or:'左と真ん中を重ねて、どちらか一方でも茶色のマスを茶色にします',xor:'左と真ん中を重ねて、片方だけ茶色のマスを茶色にします（両方茶色のマスは白）',and:'左と真ん中を重ねて、両方とも茶色のマスだけを茶色にします'};
+      const PT={rot:'それを右回りに90°まわすと、右になります',shift:'それを1マス右にずらすと、右になります（右からはみ出た分は左はしへ）',down:'それを1マス下にずらすと、右になります（下からはみ出た分は上へ）',flip:'それを上下にひっくり返すと、右になります',mirror:'それを左右にひっくり返すと、右になります'};
+      const W={rot:'右に進むごとに、もよう全体が右回りに90°まわります',shift:'右に進むごとに、もよう全体が1マス右にずれます（右からはみ出た分は左はしに出てきます）',down:'右に進むごとに、もよう全体が1マス下にずれます（下からはみ出た分は上に出てきます）',mirror:'真ん中は、左を左右にひっくり返したもの。右は、真ん中を上下にひっくり返したものです',comp:'横の3つを重ねると、すべてのマスがちょうど1回ずつ茶色になります。左と真ん中で白いままのマスが、右で茶色になります'};
+      const why=W[op]||(BASE[base]+(post?'。'+PT[post]:'。それが右になります'));
+      return{kind:post?'マスのもよう（2つのルール）':'マスのもよう',P,alt,why}}
+  };
+  const PLAN=[
+    R=>G.rowSame(R),R=>G.colSame(R),R=>G.countRow(R),R=>G.fillProg(R),R=>G.diagSame(R),R=>G.latinShape(R),R=>G.sizeProg(R),R=>G.latinFillPom(R),R=>G.rotStep(R),R=>G.count2D(R),
+    R=>G.moveCW(R,1),R=>G.twoAttr(R),R=>G.rotCCW(R),R=>G.bits(R,3,'or'),R=>G.latinSF(R),R=>G.moveCW(R,-1),R=>G.sumCount(R),R=>G.rot45(R),R=>G.bits(R,3,'xor'),R=>G.latinCnt(R),
+    R=>G.moveTwo(R),R=>G.countRot(R),R=>G.moveCW(R,2),R=>G.rotFill(R),R=>G.latin3(R),R=>G.sumCount(R,1),R=>G.moveTwo(R,2),R=>G.latin3(R,1),R=>G.bits(R,3,'or+rot'),R=>G.bits(R,3,'xor+flip')
   ];
-
-  const NEW=[3,4,5,7,9,12,14,16,19].map(k=>ALL[k]);   // 11/28 新しく足した問題
+  const ALL=PLAN.map((mk,qi)=>{
+    const R=rng(1130+qi*7919),g=mk(R),ans=g.P[8],seen=new Set([key(ans)]),wrong=[];
+    const add=p=>{const k=key(p);if(!seen.has(k)&&wrong.length<5){seen.add(k);wrong.push(p)}};
+    (g.alt||[]).forEach(add);
+    if(R()<.5)add(g.P[5]);if(R()<.5)add(g.P[7]);
+    for(let t=0;t<600&&wrong.length<5;t++)add(mutate(R,t>300&&wrong.length?wrong[ri(R,wrong.length)]:ans,g));
+    const a=ri(R,6),ch=wrong.slice();ch.splice(a,0,ans);
+    return{type:'grid',kind:g.kind,q:'？に入るのは？',cells:g.P.slice(0,8).map(fig).concat([null]),ch:ch.map(fig),keys:ch.map(key),a,why:g.why};
+  });
+  window.__IQ=ALL;
+  const NEW=ALL;
   let Q=ALL,i=0,right=0,AC=null;
+  const SAVE='pomeiq30_v1';   // 11/30 読みこみ直しても続きから
+  try{const sv=JSON.parse(localStorage.getItem(SAVE)||'null');if(sv&&sv.i<ALL.length){i=sv.i;right=sv.right}}catch(e){}
+  const keep=()=>{try{localStorage.setItem(SAVE,JSON.stringify({i,right}))}catch(e){}};
   const modeBtn=document.getElementById('mode');
   modeBtn.addEventListener('click',()=>{Q=Q===ALL?NEW:ALL;modeBtn.textContent=Q===ALL?'新しい問題だけ':'全部の問題';i=0;right=0;document.getElementById('card').className='card';show()});
   function tone(f,d,len,vol){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d+len);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+len+0.05)}catch(e){}}
@@ -164,7 +278,7 @@ svg.hop{overflow:visible}
 
   function show(){
     const q=Q[i];
-    $('score').textContent=right+' / '+i;
+    $('score').textContent='せいかい '+right+'　'+(i+1)+'/'+Q.length+'問';
     $('bar').style.width=(i/Q.length*100)+'%';
     let body='';
     if(q.type==='seq')body='<div class="seq">'+q.seq.map(v=>v==='?'?'<span class="hole">？</span>':'<span>'+v+'</span>').join('')+'</div>';
@@ -181,10 +295,11 @@ svg.hop{overflow:visible}
     const q=Q[i],ok=k===q.a;
     document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;b.classList.remove('sel');const n=+b.dataset.k;if(n===q.a)b.classList.add('ok');else if(n===k)b.classList.add('ng')});
     if(ok){right++;good()}else miss();
-    $('score').textContent=right+' / '+(i+1);
+    try{localStorage.setItem(SAVE,JSON.stringify({i:i+1,right}))}catch(e){}
+    $('score').textContent='せいかい '+right+'　'+(i+1)+'/'+Q.length+'問';
     $('after').innerHTML='<div class="result '+(ok?'ok':'ng')+'"><svg viewBox="0 0 40 40" class="hop" style="color:var(--fur)"><use href="#'+(ok?'smile':'sad')+'"/></svg><p><b>'+(ok?'せいかい！':'ざんねん')+'</b>'+q.why+'</p></div>'+
       '<button class="next" id="nextBtn">'+(i+1<Q.length?'つぎの問題':'けっかを見る')+'</button>';
-    const go=()=>{if(gone)return;gone=true;clearTimeout(auto);i++;i<Q.length?show():end()};let gone=false;
+    const go=()=>{if(gone)return;gone=true;clearTimeout(auto);i++;keep();i<Q.length?show():end()};let gone=false;
     $('nextBtn').addEventListener('click',go);
     $('nextBtn').focus();
     const auto=ok?setTimeout(go,1800):0;   // 11/29 せいかいなら自動でつぎへ（まちがいは説明を読めるように待つ）
@@ -196,7 +311,7 @@ svg.hop{overflow:visible}
     $('card').className='card end';
     $('card').innerHTML='<svg viewBox="0 0 40 40" class="hop" style="width:120px;color:var(--fur)"><use href="#smile"/></svg><div class="kind">せいかい '+right+' / '+Q.length+'</div>'+(Q===ALL?'<div class="big">スコア '+(85+Math.round(right*60/Q.length))+'</div>':'<div class="big">'+right+' / '+Q.length+'</div>')+'<p class="q">'+msg+'</p>'+(Q===ALL?'<p class="note">※遊びのためのめやすです。本当のIQテストではありません。</p>':'')+'<button class="next" id="again">もう一回</button>';
     if(right>=Q.length*0.7)fanfare();
-    $('again').addEventListener('click',()=>{i=0;right=0;$('card').className='card';show()});
+    $('again').addEventListener('click',()=>{i=0;right=0;keep();$('card').className='card';show()});
   }
 
   show();
