@@ -297,12 +297,13 @@ svg.hop{overflow:visible}
     if(ok){right++;good()}else miss();
     try{localStorage.setItem(SAVE,JSON.stringify({i:i+1,right}))}catch(e){}
     $('score').textContent='せいかい '+right+'　'+(i+1)+'/'+Q.length+'問';
-    $('after').innerHTML='<div class="result '+(ok?'ok':'ng')+'"><svg viewBox="0 0 40 40" class="hop" style="color:var(--fur)"><use href="#'+(ok?'smile':'sad')+'"/></svg><p><b>'+(ok?'せいかい！':'ざんねん')+'</b>'+q.why+'</p></div>'+
-      '<button class="next" id="nextBtn">'+(i+1<Q.length?'つぎの問題':'けっかを見る')+'</button>';
+    // 11/30 ボタンは「これにする」と同じ場所に出す（説明はボタンの下）
+    $('after').innerHTML='<button class="next" id="nextBtn">'+(i+1<Q.length?'つぎの問題':'けっかを見る')+'</button>'+
+      '<div class="result '+(ok?'ok':'ng')+'" style="margin-top:14px"><svg viewBox="0 0 40 40" class="hop" style="color:var(--fur)"><use href="#'+(ok?'smile':'sad')+'"/></svg><p><b>'+(ok?'せいかい！':'ざんねん')+'</b>'+q.why+'</p></div>';
     const go=()=>{if(gone)return;gone=true;clearTimeout(auto);i++;keep();i<Q.length?show():end()};let gone=false;
     $('nextBtn').addEventListener('click',go);
     $('nextBtn').focus();
-    const auto=ok?setTimeout(go,1800):0;   // 11/29 せいかいなら自動でつぎへ（まちがいは説明を読めるように待つ）
+    const auto=0;   // 11/30 自動でつぎへは、やめた（説明を読めないため）。ボタンを押すまで待つ
   }
 
   function end(){
