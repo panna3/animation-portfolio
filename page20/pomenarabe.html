@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style></head><body>
+<!doctype html><html lang="ja" data-theme="light"><head><meta name="color-scheme" content="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style></head><body>
 <title>ポメならべ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -700,7 +700,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     say('');dragMark(i);
   });
   const endDrag=()=>{if(!drag)return;if(drag.batch.length){hist.push(drag.batch);save()}drag=null};
-  window.addEventListener('pointermove',e=>{if(!drag)return;if(e.buttons===0){endDrag();return}dragMark(cellAt(e.clientX,e.clientY))});
+  window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){endDrag();return}/* 11/30 スマホ（LINEなど）はなぞっている間もbuttonsが0になることがあるので、マウスのときだけ */dragMark(cellAt(e.clientX,e.clientY))});
   ['pointerup','pointercancel','mouseup','blur'].forEach(ev=>window.addEventListener(ev,endDrag));
   document.addEventListener('mouseleave',endDrag);
   board.addEventListener('lostpointercapture',endDrag);
