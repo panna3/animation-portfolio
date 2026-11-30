@@ -145,12 +145,12 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 
   <div class="board" id="board" aria-label="マス目"></div>
 
-  <div class="tools" role="group" aria-label="置くもの" hidden>
+  <div class="tools" role="group" aria-label="置くもの">
     <button class="tool" id="tool1" data-t="1"><svg viewBox="0 0 40 40" class="dog"><use href="#dog"/></svg>ポメ</button>
     <button class="tool" id="tool3" data-t="3"><span class="big">×</span>いない</button>
     <button class="tool" id="tool0" data-t="0"><span class="big">⌫</span>けす</button>
   </div>
-  <p class="pchint">タップするたびに <b>×</b> → ポメ → 空。なぞると <b>×</b> をまとめて置けます（<b>×</b> からなぞると消せます）</p>
+  <p class="pchint" id="howto">「いない」を選んでなぞると <b>×</b> をまとめて置けます。「けす」を選んでなぞると、まとめて消せます（<b>Shift</b>＋なぞりでもOK）</p>
 
   <div class="actions">
     <button class="btn" id="undo">1つもどす</button>
@@ -571,11 +571,18 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       tone(131,0.9,1.1,0.12,'sine');
     }catch(e){}
   }
-  var doneReg=null,skipClick=false;const smileNow=new Set();   // 置いたすぐ後だけにこっとする
-  function tap(i){
+  var doneReg=null,skipClick=false,lastTap=null;
+  const IS_PC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(!IS_PC){document.querySelector('.tools').hidden=true;document.getElementById('howto').innerHTML='1回タップで <b>×</b>、すばやく2回タップでポメ。なぞると <b>×</b> をまとめて置けます（<b>×</b> からなぞると消せます）'}   /* 11/30 PC（マウス）は前のボタン操作、スマホはタップ操作 */
+  const smileNow=new Set();   // 置いたすぐ後だけにこっとする
+  function tap(i,ft){
     if(won||puz.giv[i])return;
     clearHL();
-    const nv=grid[i]===0?3:(grid[i]===3?1:0);   // 11/30 Meowdokuと同じ：タップで × → ポメ → 空
+    // 11/30 1回タップ：空 ⇔ ×（ポメは空にもどる）。すばやく2回タップ：どこでもポメ
+    const now=performance.now();let nv;
+    if(IS_PC){const t=ft!=null?ft:tool;nv=grid[i]===t?0:t}
+    else if(lastTap&&lastTap.i===i&&now-lastTap.t<400){if(hist.length)hist.pop();grid[i]=lastTap.prev;nv=1;lastTap=null}
+    else{nv=grid[i]===0?3:0;lastTap={i,t:now,prev:grid[i]}}
     if(nv===grid[i])return;
     hist.push([[i,grid[i]]]);grid[i]=nv;
     say('');paint();save();
@@ -685,7 +692,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.cell');return c?+c.id.slice(5):-1};
   const dragMark=i=>{
      if(i<0||!drag)return;
-     if(!drag.active){if(i===drag.start)return;drag.active=true;skipClick=true;say('');dragMark(drag.start)}
+     if(!drag.active){if(i===drag.start||!drag.canDrag)return;drag.active=true;skipClick=true;say('');dragMark(drag.start)}
      if(drag.seen.has(i))return;drag.seen.add(i);
     if(won||puz.giv[i])return;
     if(drag.clear){if(!grid[i])return;drag.batch.push([i,grid[i]]);grid[i]=0;sfx('erase')}
@@ -699,10 +706,11 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     const i=cellAt(e.clientX,e.clientY);if(i<0)return;
     e.preventDefault();
     // 11/30 となりのマスまで動いたら「なぞる」。動かなければふつうのタップ（× → ポメ → 空）
-    drag={clear:false,erase:grid[i]===3,batch:[],seen:new Set(),start:i,active:false};
+    const sh=IS_PC&&e.shiftKey;
+    drag={clear:IS_PC&&!sh&&tool===0,erase:grid[i]===3,batch:[],seen:new Set(),start:i,active:false,shift:sh,canDrag:!IS_PC||sh||tool===3||tool===0};
   });
   const endDrag=e=>{if(!drag)return;const d=drag;drag=null;
-    if(!d.active){if(e&&['pointerup','mouseup','touchend'].includes(e.type))tap(d.start);return}   // 動かさずに離した＝タップ（× → ポメ → 空）
+    if(!d.active){if(e&&['pointerup','mouseup','touchend'].includes(e.type)){const pt=e.changedTouches?e.changedTouches[0]:e;if(!pt||cellAt(pt.clientX,pt.clientY)===d.start)tap(d.start,d.shift?3:undefined)}return}   // 動かさずに離した＝タップ（× → ポメ → 空）
     if(d.batch.length){hist.push(d.batch);save()}};
   window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){endDrag();return}/* 11/30 スマホ（LINEなど）はなぞっている間もbuttonsが0になることがあるので、マウスのときだけ */dragMark(cellAt(e.clientX,e.clientY))});
   ['pointerup','mouseup','blur'].forEach(ev=>window.addEventListener(ev,endDrag));
