@@ -409,7 +409,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       b.style.boxShadow=sh.join(',');
       if(puz.giv[i])b.classList.add('given');
       b.setAttribute('aria-label',(r+1)+'行'+(c+1)+'列');
-      b.addEventListener('click',e=>{if(e.shiftKey||skipClick){skipClick=false;return}tap(i)});
+      b.addEventListener('click',e=>{if(e.detail===0)tap(i)});   // 11/30 指・マウスのタップは指を離したときに判断する（ここはキーボードのEnterだけ）
       cells.push(b);board.appendChild(b);
     }
   }
@@ -701,7 +701,9 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     // 11/30 となりのマスまで動いたら「なぞる」。動かなければふつうのタップ（× → ポメ → 空）
     drag={clear:false,erase:grid[i]===3,batch:[],seen:new Set(),start:i,active:false};
   });
-  const endDrag=()=>{if(!drag)return;if(drag.batch.length){hist.push(drag.batch);save()}drag=null};
+  const endDrag=e=>{if(!drag)return;const d=drag;drag=null;
+    if(!d.active){if(e&&['pointerup','mouseup','touchend'].includes(e.type))tap(d.start);return}   // 動かさずに離した＝タップ（× → ポメ → 空）
+    if(d.batch.length){hist.push(d.batch);save()}};
   window.addEventListener('pointermove',e=>{if(!drag)return;if(e.pointerType==='mouse'&&e.buttons===0){endDrag();return}/* 11/30 スマホ（LINEなど）はなぞっている間もbuttonsが0になることがあるので、マウスのときだけ */dragMark(cellAt(e.clientX,e.clientY))});
   ['pointerup','mouseup','blur'].forEach(ev=>window.addEventListener(ev,endDrag));
   window.addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')endDrag()});
