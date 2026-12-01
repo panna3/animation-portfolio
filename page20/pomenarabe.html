@@ -723,7 +723,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   }
   function rankRows(cleared){
     const real=db&&allDocs.length?allDocs.filter(d=>d.id!==myId).map(d=>{const v=d.data()||{};return{nick:String(v.nick||'？').slice(0,12),total:Number(v.total)||0}}):[];
-    return real.concat(RIVALS.map(([nm,k,fur])=>({nick:nm,fur,rival:true,total:rivalTotal(k,nm,cleared)})));
+    return real.concat(RIVALS.map(([nm,k,fur],ix)=>({nick:nm,fur,rival:true,total:rivalTotal(k,nm,cleared)+Math.round((RIVALS.length-ix)*150*Math.max(0,1-cleared/30))})));   // 12/1 ユーザー指示「下の順から」: はじめはライバル犬に上乗せ（強い子ほど多い）。30面かけて0になる
   }
   function showPodium(oldT,newT){
     const cNew=prog.stage-1,cOld=cNew-1;
