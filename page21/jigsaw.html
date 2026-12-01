@@ -36,8 +36,9 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--accent);outline-
   </div>
   <div class="bar">
     <span class="grp" id="modes">
-      <button data-m="moon" class="on">月の川</button>
+      <button data-m="moon" class="on">見本</button>
       <button data-m="cards">オラクルカード</button>
+      <button data-m="walk">おさんぽ</button>
     </span>
   </div>
   <div class="bar">
@@ -48,10 +49,11 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--accent);outline-
     </span>
     <span class="grp">
       <label class="file"><input type="file" id="pick" accept="image/*">写真をえらぶ</label>
-      <button id="guide" class="on">見本</button>
+      <button id="guide" class="on">うすく表示</button>
     </span>
   </div>
   <div class="cardrow" id="cardrow" aria-label="オラクルカードの絵" hidden></div>
+  <div class="cardrow" id="walkrow" aria-label="おさんぽの絵" hidden></div>
   <canvas id="cv" aria-label="ジグソーパズルの作業台"></canvas>
   <p id="msg">ピースを上の台紙までドラッグしてね。近くに置くとピタッとはまります</p>
 </div>
@@ -148,7 +150,7 @@ const drop=()=>{if(!drag)return;const p=drag.p;drag=null;
   if(Math.hypot(p.x-p.hx,p.y-p.hy)<Math.min(pw,ph)*.3){
     p.x=p.hx;p.y=p.hy;p.lock=true;snap();
     if(pieces.every(q=>q.lock)){done=true;tEnd=performance.now();setTimeout(fan,150);
-      const s=Math.floor((tEnd-t0)/1000);msg('かんせい！ '+Math.floor(s/60)+'分'+(s%60)+'秒でした');if(curK>=2&&curK<2+CARDT.length){const c=CARDT[curK-2];setTimeout(()=>msg('「'+c.t+'」　'+c.m),1600)}}
+      const s=Math.floor((tEnd-t0)/1000);msg('かんせい！ '+Math.floor(s/60)+'分'+(s%60)+'秒でした');if(curK>=2&&curK<2+CARDT.length){const c=CARDT[curK-2];setTimeout(()=>msg('「'+c.t+'」　'+c.m),1600)}if(curK===-2&&walkName)setTimeout(()=>msg('🐾 イノくんとノンちゃん、'+walkName+'でおさんぽ中！'),1600)}
   }};
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 
@@ -190,12 +192,19 @@ document.getElementById('pick').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
   const rd=new FileReader();rd.onload=()=>{pics.forEach(x=>x.classList.remove('on'));isPhoto=true;curK=-1;img=new Image();img.onload=build;img.onerror=()=>msg('この写真は読みこめませんでした。ほかの写真をえらんでね');img.src=rd.result};rd.readAsDataURL(f);
 });
+/* 12/1 おさんぽの絵（ポメならべのおさんぽで使っている、イノくん・ノンちゃんの8枚。ユーザーがGeminiで作った絵） */
+const WALK=[['公園',1],['お花畑',2],['海',3],['桜並木',4],['ひまわり畑',5],['紅葉の道',6],['雪の道',7],['月の川',8]];
+const wsrc=w=>w[1]?'../page20/spots/s'+w[1]+'.jpg':PICS[0];
+const wrow=document.getElementById('walkrow');let walkName='';
+const setWalk=i=>{wrow.querySelectorAll('.card').forEach(x=>x.classList.toggle('on',+x.dataset.w===i));pics.forEach(x=>x.classList.remove('on'));
+  isPhoto=false;curK=-2;walkName=WALK[i][1]?WALK[i][0]:'';img=new Image();img.onload=build;img.src=wsrc(WALK[i])};
+WALK.forEach((w,i)=>{const b=document.createElement('button');b.className='card';b.dataset.w=i;b.title=w[0];b.innerHTML='<img alt="'+w[0]+'" src="'+wsrc(w)+'">';b.addEventListener('click',()=>setWalk(i));wrow.appendChild(b)});
 /* 11/30 上のボタンで「月の川」と「オラクルカード」を切りかえる */
 const row_=document.getElementById('cardrow'),modes=document.querySelectorAll('#modes button');
-const setMode=m=>{modes.forEach(x=>x.classList.toggle('on',x.dataset.m===m));row_.hidden=(m!=='cards');isPhoto=false;pics.forEach(x=>x.classList.remove('on'));img=new Image();img.onload=build;
-  if(m==='moon'){curK=0;img.src=PICS[0]}else{curK=PICS.length-1;document.querySelector('.card[data-k="'+curK+'"]').classList.add('on');cardImage(curK).then(u=>{img.src=u})}};
+const setMode=m=>{modes.forEach(x=>x.classList.toggle('on',x.dataset.m===m));row_.hidden=(m!=='cards');wrow.hidden=(m!=='walk');if(m==='walk'){setWalk(0);return}if(m==='moon'){wrow.querySelectorAll('.card').forEach(x=>x.classList.remove('on'));isPhoto=false;pics.forEach(x=>x.classList.remove('on'));curK=0;img=new Image();img.onload=build;img.src=PICS[0];return}   /* 12/1 「見本」＝ユーザーが描いた月の川の絵 */isPhoto=false;pics.forEach(x=>x.classList.remove('on'));img=new Image();img.onload=build;
+  {curK=PICS.length-1;document.querySelector('.card[data-k="'+curK+'"]').classList.add('on');cardImage(curK).then(u=>{img.src=u})}};
 modes.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
-curK=0;img.onload=()=>{build();requestAnimationFrame(draw)};img.src=PICS[0];
+curK=0;img.onload=()=>{build();requestAnimationFrame(draw)};img.src=PICS[0];   // 12/1 開いたときは、どのパックもえらばず、見本としてユーザーの月の川の絵だけ出す
 })();
 </script>
 </body></html>

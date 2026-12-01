@@ -10,16 +10,16 @@
   --bg:#eef1f5; --card:#ffffff; --ink:#22262e; --muted:#6b7280; --line:#c9ced8;
   --wall:#2c313b; --accent:#e0634f; --accent-ink:#ffffff; --ok:#3f8f5a; --bad:#d23c3c;
   --r0:#f7d6d0; --r1:#d3e4f6; --r2:#d9edcf; --r3:#f5e5b6; --r4:#e3d8f5; --r5:#cdeee8; --r6:#f4d9c0; --r7:#dfe3ea; --r8:#ecd3e6; --r9:#e6efb4;
-  --fur:#ffffff; --fur-line:#8d857a;
+  --fur:#ffffff; --fur-line:#8d857a;--cream:#f3d9a8;--brown:#b07a4f;
 }
 h1 .sub{font-size:.55em;font-weight:700;color:var(--muted);white-space:nowrap}
-#albumBtn{align-self:center}
+
 .pchint{margin:0;text-align:center;font-size:13px;color:var(--muted)}
 @media (hover:none){.pconly{display:none}}
 .board{touch-action:none}
 .timer.hurry{color:var(--bad)}
 .cmp{text-align:center;font-weight:800;color:var(--accent);min-height:1.4em}
-@media (prefers-reduced-motion:no-preference){#albumBtn.newcard{animation:cpop .6s ease 2}}
+
 @keyframes cpop{50%{transform:scale(1.08)}}
 .cmodal{position:fixed;inset:0;z-index:50;background:rgba(20,22,40,.72);display:flex;align-items:center;justify-content:center;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -96,7 +96,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 .chip.score{color:var(--accent)}
 /* 12/1 クリアの演出：点数が合計へ飛ぶ・表彰台・順位が上がる */
 .fly{position:fixed;z-index:60;font-weight:900;font-size:1.7rem;color:var(--accent);pointer-events:none;text-shadow:0 2px 0 var(--card),0 0 10px var(--card);transform:translate(-50%,-50%) scale(.6);opacity:0;transition:left .85s cubic-bezier(.5,-.25,.6,1),top .85s cubic-bezier(.5,-.25,.6,1),transform .85s,opacity .25s}
-.chip.score.bump{animation:bump .45s ease}
+.chip.bump{animation:bump .45s ease}
 @keyframes bump{40%{transform:scale(1.22)}}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;margin-top:6px}
 .pod{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -113,6 +113,9 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 .plist li{display:grid;grid-template-columns:3em 1fr auto;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:left;position:relative}
 .plist li.me{background:var(--accent);color:var(--accent-ink);font-weight:900;z-index:1;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .plist .no{font-weight:800}
+.plist .ldog{width:20px;height:20px;vertical-align:-5px;margin-right:4px}
+.pwin{margin:0;font-weight:900;font-size:1.15rem;min-height:1.2em}
+.pwin b{color:var(--ok);font-size:1.7rem}
 .pup{font-weight:900;color:var(--accent);min-height:1.4em}
 .pup.pop{animation:pupIn .6s cubic-bezier(.3,1.7,.5,1) .5s both}
 @keyframes pupIn{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}   /* 12/1 ひとことは1回だけぽんと出る（ずっと動くと読みにくい） */
@@ -128,6 +131,73 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 .namerow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .namerow input{flex:1 1 140px;min-width:0;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .small{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+.cheer{position:fixed;z-index:55;pointer-events:none;font-weight:900;font-size:1.5rem;color:var(--accent);white-space:nowrap;text-shadow:0 2px 0 var(--card),0 0 8px var(--card),0 0 14px var(--card);transform:translate(-50%,-50%);animation:cheer 1.25s ease-out forwards}
+.cheer.big{font-size:1.9rem}
+@keyframes cheer{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}18%{transform:translate(-50%,-50%) scale(1.15);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}70%{opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){.cheer{animation-duration:.01s;animation-delay:1s}}
+.hright{display:flex;align-items:center;gap:10px}
+.chip.streak{padding:4px 10px;font-size:.85rem;font-weight:800;white-space:nowrap}
+/* 12/1 デイリーストリークの画面（ポメならべ用に自作。ほかのゲームの絵はまねない） */
+.sv{position:fixed;inset:0;z-index:70;background:linear-gradient(#fff4e4,#fffaf3 55%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 16px;text-align:center;color:#5a4636}
+.sv .svt{margin:0;font-size:1.25rem;font-weight:900;letter-spacing:.08em}
+.sv .svdog{position:relative;width:150px;height:150px;margin:6px 0}
+.sv .svdog svg{width:100%;height:100%;animation:thop 1.8s ease-in-out infinite}
+.sv .svdog .paw{position:absolute;font-size:1.6rem;animation:pawf 2.4s ease-in-out infinite}
+@keyframes pawf{0%,100%{transform:translateY(0) rotate(-10deg);opacity:.85}50%{transform:translateY(-8px) rotate(10deg);opacity:1}}
+.sv .svn{font-size:5.2rem;font-weight:900;line-height:1;color:#e88a2e;font-variant-numeric:tabular-nums}
+.sv .svn.pop{animation:svpop .7s cubic-bezier(.3,1.7,.5,1)}
+@keyframes svpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.sv .svl{margin:0;font-weight:900;color:#e88a2e;font-size:1.15rem}
+.sv .svbest{margin:0;font-size:.85rem;color:#9a8574;font-weight:700}
+.sv .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;max-width:400px;margin-top:14px}
+.sv .wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:.85rem;color:#9a8574}
+.sv .wd.today{color:#e88a2e}
+.sv .dot{width:42px;height:42px;border-radius:50%;background:#eadfd2;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.sv .dot.done{background:#f0a040;color:#fff;font-size:1.2rem}
+.sv .dot.done.now{animation:svpop .6s cubic-bezier(.3,1.7,.5,1) .4s both}
+.sv .dot.gift{background:none;font-size:2rem}
+.sv .dot.gift.now{animation:giftw .5s ease-in-out .6s 3}
+@keyframes giftw{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.sv .svmsg{margin:10px 0 4px;font-weight:700;line-height:1.6;max-width:360px}
+.sv .btn{flex:0 0 auto;min-width:230px;font-size:1.2rem;padding:14px 20px;background:#f0a040;color:#fff;box-shadow:0 4px 0 #d9862a}
+@media (prefers-reduced-motion: reduce){.sv *{animation:none!important}}
+/* 12/1 今週のチャレンジ（1週間で20面クリア→プレゼント） */
+.wch{width:100%;box-sizing:border-box;background:var(--card);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 2px var(--line) inset;font-weight:800;font-size:.9rem}
+.wch .wtop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wch .wleft{color:var(--muted);font-weight:700}
+.wch .wrow{display:flex;align-items:center;gap:8px}
+.wch .wbar{flex:1;height:14px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--line) inset;overflow:hidden;position:relative}
+.wch .wfill{height:100%;width:0;background:linear-gradient(90deg,#f6b45a,#e88a2e);border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1) .3s}
+.wch .wnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;color:var(--ink)}
+.wch .wgift{font-size:1.5rem;line-height:1}
+.wch.done .wgift{filter:grayscale(.2)}
+.wch .wgift.shake{animation:giftw .5s ease-in-out .9s 3}
+/* 12/1 イノくん・ノンちゃんのおさんぽ（5面クリアで次の場所。着くとその場所の絵が1枚もらえる） */
+.walk{width:100%;box-sizing:border-box;background:var(--card);border-radius:14px;padding:10px 14px 12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:8px}
+.walk .wtt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:.9rem}
+.walk .wnext{color:var(--muted);font-weight:700;font-size:.82rem;margin:0}
+.walk .road{position:relative;height:58px}
+.walk .line{position:absolute;left:4%;right:4%;top:40px;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.walk .spot{position:absolute;top:28px;transform:translateX(-50%);font-size:1.25rem;line-height:1;filter:grayscale(1);opacity:.45}
+.walk .spot.got{filter:none;opacity:1}
+.walk .pair{position:absolute;top:0;transform:translateX(-50%);display:flex;transition:left 1.2s cubic-bezier(.3,.8,.3,1) .4s}
+.walk .pair svg{width:26px;height:26px;animation:thop 1s ease-in-out infinite}
+.walk .pair svg:last-child{width:21px;height:21px;margin-top:5px;animation-delay:.2s}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.album button{border:0;padding:0;background:var(--bg);border-radius:8px;aspect-ratio:3/4;cursor:pointer;overflow:hidden;font-size:1.4rem;color:var(--muted)}
+.album img{width:100%;height:100%;object-fit:cover;display:block}
+.bigph{width:min(78vw,300px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:block}
+.arrive .bigph{animation:svpop .7s cubic-bezier(.3,1.7,.5,1) both}
+/* 12/1 はじめの画面（スタートをおすまでゲームは始まらない） */
+.title{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.title h1{margin:0;font-size:2.4rem;letter-spacing:.06em}
+.title .tdogs{display:flex;gap:6px}
+.title .tdogs svg{width:76px;height:76px;animation:thop 1.6s ease-in-out infinite}
+.title .tdogs svg:nth-child(2){animation-delay:.25s}.title .tdogs svg:nth-child(3){animation-delay:.5s}
+@keyframes thop{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}
+.title .tinfo{color:var(--muted);font-weight:800;min-height:1.4em;margin:0}
+.title .btn{flex:0 0 auto;min-width:220px;font-size:1.25rem;padding:14px 20px}
+@media (prefers-reduced-motion: reduce){.title .tdogs svg{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -155,10 +225,28 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   </defs>
 </svg>
 
+<div class="sv" id="sview" role="dialog" aria-labelledby="svt" hidden>
+  <p class="svt" id="svt">デイリーストリーク</p>
+  <div class="svdog" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#dogSmile"/></svg><span class="paw" style="left:-14px;top:18px">🐾</span><span class="paw" style="right:-14px;top:40px;animation-delay:.8s">🐾</span></div>
+  <div class="svn" id="svn">0</div>
+  <p class="svl">日連続クリア</p>
+  <p class="svbest" id="svbest"></p>
+  <div class="week" id="week"></div>
+  <p class="svmsg" id="svmsg"></p>
+  <button class="btn" id="svgo">つづける</button>
+</div>
+
+<div class="title" id="title" role="dialog" aria-labelledby="ttl">
+  <div class="tdogs" aria-hidden="true"><svg viewBox="0 0 40 40" style="--fur:var(--cream)"><use href="#dog"/></svg><svg viewBox="0 0 40 40"><use href="#dogSmile"/></svg><svg viewBox="0 0 40 40" style="--fur:var(--brown)"><use href="#dog"/></svg></div>
+  <h1 id="ttl">ポメならべ</h1>
+  <p class="tinfo" id="tinfo"></p>
+  <button class="btn primary" id="tstart">スタート</button>
+</div>
+
 <main class="wrap">
   <header>
     <h1>ポメならべ</h1>
-    <div class="timer" id="timer" aria-label="けいか時間">00:00</div>
+    <div class="hright"><span class="chip streak" id="streakLbl" role="button" tabindex="0" style="cursor:pointer">🐾 0日連続</span><div class="timer" id="timer" aria-label="けいか時間">00:00</div></div>
   </header>
 
   <div class="stagebar">
@@ -173,45 +261,39 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     <button class="tool" id="tool3" data-t="3"><span class="big">×</span>いない</button>
     <button class="tool" id="tool0" data-t="0"><span class="big">⌫</span>けす</button>
   </div>
-  <p class="pchint" id="howto">「いない」を選んでなぞると <b>×</b> をまとめて置けます。「けす」を選んでなぞると、まとめて消せます（<b>Shift</b>＋なぞりでもOK）</p>
+  <p class="pchint" id="howto">「いない」を選んでなぞると <b>×</b> をまとめて置けます。「けす」を選んでなぞると、まとめて消せます。<br><b>Shift</b> キーをおしたままなぞっても <b>×</b> を置けます（<b>×</b> の上から始めると消せます）</p>
 
   <div class="actions">
     <button class="btn" id="undo">1つもどす</button>
-    <button class="btn" id="check">チェック（−20点）</button>
-    <button class="btn" id="hint">ヒント（−100点）</button>
+    <button class="btn" id="check">チェック</button>
+    <button class="btn" id="hint">ヒント</button>
     <button class="btn" id="reset">やりなおし</button>
     <button class="btn" id="skip">この問題をとばす（0点）</button>
     <button class="btn primary" id="next" disabled>つぎのステージ</button>
   </div>
   <div class="msg" id="msg" role="status"></div>
   <div class="cmp" id="cmp" aria-live="polite"></div>
-  <button class="btn" id="albumBtn">ポメカード 0 / 12</button>
+  <div class="walk" id="walk"></div>
+  <div class="wch" id="wchMain"></div>
 
-  <div class="cmodal" id="cmodal" hidden>
-    <div class="cbox">
-      <p class="ctitle" id="ctitle">クリアのごほうび！ カードをめくってね</p>
-      <button class="cflip" id="cflip" aria-label="カードをめくる"><span class="cin"><img class="cface cback" src="cards/00_ura.jpg" alt=""><img class="cface cfront" id="cfront" alt=""></span></button>
-      <p class="cmsg" id="cmsg"></p>
-      <button class="btn primary" id="cclose" hidden>とじる</button>
+  <div class="cmodal" id="phmodal" hidden>
+    <div class="cbox" role="dialog" aria-labelledby="phtitle">
+      <p class="ctitle" id="phtitle">おさんぽアルバム</p>
+      <div class="album" id="album"></div>
+      <div id="phone" hidden><img class="bigph" id="phimg" alt=""></div>
+      <p class="cmsg" id="phmsg"></p>
+      <div style="display:flex;gap:8px;width:100%"><button class="btn" id="phback" hidden>アルバムにもどる</button><button class="btn primary" id="phclose">とじる</button></div>
     </div>
   </div>
   <div class="cmodal" id="pmodal" hidden>
     <div class="cbox" role="dialog" aria-labelledby="ptitle">
       <p class="ctitle" id="ptitle">ランキング</p>
+      <p class="pwin" id="pwin"></p>
       <div class="podium" id="podium"></div>
       <p class="pup" id="pup"></p>
       <ol class="plist" id="plist"></ol>
+      <div class="wch" id="wchPod"></div>
       <div style="display:flex;gap:8px;width:100%"><button class="btn" id="pclose">とじる</button><button class="btn primary" id="pnext">つぎのステージ</button></div>
-    </div>
-  </div>
-  <div class="cmodal" id="amodal" hidden>
-    <div class="cbox">
-      <p class="ctitle">ポメカード</p>
-      <div class="agrid" id="agrid"></div>
-      <div id="aone" hidden><img id="aimg" class="aimg" alt=""></div>
-      <p class="cmsg" id="amsg">カードをおすと、メッセージが読めます</p>
-      <button class="btn" id="aback" hidden>カード一覧にもどる</button>
-      <button class="btn primary" id="aclose">とじる</button>
     </div>
   </div>
 
@@ -232,7 +314,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       <li>ポメどうしは<b>くっつけて置けません</b>。ななめもダメです。</li>
     </ol>
     <p class="note">ステージが進むと、マス目が大きくなって、むずかしくなります（5×5 → 10×10）。</p>
-    <p class="note">点数：マスが多いほど高く、早く解くほどボーナス。チェックは −20点、ヒントは −100点です。</p>
+    <p class="note">点数：マスが多いほど高く、早く解くほどボーナス。ポメをまちがえて置くと −20点です（チェックとヒントは無料）。</p>
     <p class="note">いやな問題は「この問題をとばす」で、つぎのステージに行けます（点はもらえません）。</p>
     <p class="note">パソコンでは <b>Shiftキーをおしたままドラッグ</b>すると、×をまとめて置けます（×の上から始めると、まとめて消せます）。</p>
     <p class="note">答えはかならず1つだけです。カンで置かなくても、考えれば解けます。</p>
@@ -415,15 +497,113 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   const save=()=>{if(won)return;prog.grid=grid;prog.elapsed=elapsed;prog.pen=pen;store()};
 
   function fmt(s){s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-  setInterval(()=>{if(!puz||won)return;const now=Date.now();if(document.visibilityState==='visible')elapsed+=(now-lastTick)/1000;lastTick=now;timerEl.textContent=isBonus(prog.stage)?'のこり '+fmt(Math.max(0,limitOf(puz.N)-elapsed)):fmt(elapsed);timerEl.classList.toggle('hurry',isBonus(prog.stage)&&limitOf(puz.N)-elapsed<15)},1000);
+  setInterval(()=>{if(!puz||won||!$('title').hidden)return;const now=Date.now();if(document.visibilityState==='visible')elapsed+=(now-lastTick)/1000;lastTick=now;timerEl.textContent=isBonus(prog.stage)?'のこり '+fmt(Math.max(0,limitOf(puz.N)-elapsed)):fmt(elapsed);timerEl.classList.toggle('hurry',isBonus(prog.stage)&&limitOf(puz.N)-elapsed<15)},1000);
 
   const DOG='<svg viewBox="0 0 40 40" class="dog"><use href="#dog"/></svg>',DOGS='<svg viewBox="0 0 40 40" class="dog"><use href="#dogSmile"/></svg>';
+  // 12/1 同じ言葉をしつこく出さない: 全部ひととおり出るまで同じものは出さない（ページを開きなおしても続きから）
+  const bag=(key,a)=>{key='pn_bag_'+key;let st;try{st=JSON.parse(localStorage.getItem(key))}catch(e){}
+      if(!st||st.n!==a.length||!Array.isArray(st.q))st={n:a.length,q:[],last:-1};
+      if(!st.q.length){const q=a.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+        if(q.length>1&&q[0]===st.last)q.push(q.shift());st.q=q}
+      const i=st.q.shift();st.last=i;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}return a[i]};
   const say=(t,cls)=>{msg.className='msg'+(cls?' '+cls:'');msg.textContent=t};
   const shake=b=>{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong')};
   const levelOf=st=>st<=80?sizeOf(st)-4:st<=110?6:7+Math.floor((st-111)/40);   /* 11/29 レベルは終わりなく上がる */
   const isBonus=st=>st%10===0;                       // 10面ごとにボーナスステージ
   const limitOf=N=>N*N*3;                             // ボーナスの制限時間（秒）
-  const showTop=st=>{const n=sizeOf(st);$('stageLbl').textContent='レベル'+levelOf(st)+'・ステージ '+st+'（'+n+'×'+n+'）'+(isBonus(st)?' ⭐ボーナス':'');$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点'};
+  const showTop=st=>{const n=sizeOf(st);$('stageLbl').textContent='レベル'+levelOf(st)+'・ステージ '+st+'（'+n+'×'+n+'）'+(isBonus(st)?' ⭐ボーナス':'');$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点';showStreak()};
+  // 12/1 デイリーストリーク：1日に1ステージでもクリアしたら1日。1日でもとぎれたら0から（いちばん長い記録は残す）
+  const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const today=()=>dayStr(new Date()),yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayStr(d)};
+  const streakNow=()=>{const k=prog.streak;return k&&(k.last===today()||k.last===yday())?k.n:0};
+  const showStreak=()=>{const n=streakNow();$('streakLbl').textContent='🐾 '+n+'日連続';$('streakLbl').title='いちばん長い記録 '+((prog.streak&&prog.streak.best)||0)+'日'};
+  function streakPop(n){showStreak();const sl=$('streakLbl');sl.classList.remove('bump');void sl.offsetWidth;sl.classList.add('bump');
+    setTimeout(()=>{const r=sl.getBoundingClientRect(),e=document.createElement('div');e.className='cheer big';e.textContent=n===1?'🐾 今日の1問クリア！':'🐾 '+n+'日連続！';e.style.left=Math.min(innerWidth-110,Math.max(110,r.left+r.width/2))+'px';e.style.top=(r.bottom+90)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300)},300)}
+  // 12/1 デイリーストリークの画面。7日でひとまわり、3日目と7日目はプレゼント（12/1 カードはやめて点数だけ：+500点・+2,000点）
+  const WD='日月火水木金土',GIFT=[2,6],GIFTPT={2:500,6:2000};
+  function showStreakView(fresh,done){
+    const k=prog.streak||{n:0,best:0},n=fresh?k.n:streakNow(),pos=n?(n-1)%7:-1,base=new Date();base.setDate(base.getDate()-Math.max(pos,0));
+    $('svn').textContent=n;$('svn').classList.remove('pop');void $('svn').offsetWidth;if(fresh)$('svn').classList.add('pop');
+    $('svbest').textContent='いちばん長い記録 '+Math.max(k.best||0,n)+'日';
+    const wk=$('week');wk.textContent='';
+    for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const w=document.createElement('div');w.className='wd'+(i===pos?' today':'');
+      const dot=document.createElement('div'),gift=GIFT.includes(i);
+      if(i<=pos&&!(gift&&i===pos&&fresh)){dot.className='dot done'+(i===pos&&fresh?' now':'');dot.textContent='✔'}
+      else if(gift){dot.className='dot gift'+(i===pos?' now':'');dot.textContent='🎁'}
+      else dot.className='dot';
+      w.innerHTML='<span>'+WD[d.getDay()]+'</span>';w.appendChild(dot);wk.appendChild(w)}
+    const giftNow=fresh&&GIFT.includes(pos);
+    $('svmsg').textContent=giftNow?'🎁 プレゼントがとどいたワン！ あけてみよう':n===0?'今日1問クリアすると、ストリークがはじまるよ':fresh?pick2('svm',['明日もきてね！ 連続記録をのばそうワン','すごい！ 毎日つづけてえらいワン','ポメたちも明日を楽しみにしてるワン','この調子で、つぎのプレゼントをめざそう！']):'今日のぶんはクリアずみ！ また明日ね';
+    $('svgo').textContent=giftNow?'プレゼントをあける':'つづける';
+    $('sview').hidden=false;$('svgo').focus();
+    $('svgo').onclick=()=>{$('sview').hidden=true;if(giftNow)openGift(pos,done);else if(done)done()};
+  }
+  const pick2=(k,a)=>bag(k,a);
+  function giftPop(t){const e=document.createElement('div');e.className='cheer big';e.textContent=t;e.style.left='50%';e.style.top='45%';document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}
+  function openGift(pos,done){
+    const pt=GIFTPT[pos];prog.total+=pt;store();$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点';postScore();
+    const lbl=$('scoreLbl');lbl.classList.remove('bump');void lbl.offsetWidth;lbl.classList.add('bump');sfx('card');
+    say('🎁 '+(pos+1)+'日目のプレゼント！ +'+pt.toLocaleString()+'点','win');giftPop('🎁 +'+pt.toLocaleString()+'点！');if(done)setTimeout(done,1300);
+  }
+  $('streakLbl').addEventListener('click',()=>showStreakView(false));
+  $('streakLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showStreakView(false)}});
+  if(/[?&]demo=1/.test(location.search))window.pnStreak=n=>{const real=prog.streak;prog.streak={n,best:n,last:today()};streakPop(n);showStreakView(true,()=>{prog.streak=real;showStreak()})};   // 確認用（ストリークは保存しない）
+  // 12/1 今週のチャレンジ：月曜0時から1週間で20面クリアすると +3,000点（12/1 カードはやめて点数だけ）
+  const WGOAL=20,WPT=3000;
+  const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+  const weekNow=()=>{const id=dayStr(weekStart()),w=prog.week;return w&&w.id===id?w:{id,n:0,got:false}};
+  const weekLeft=()=>{const e=weekStart();e.setDate(e.getDate()+7);const ms=e-Date.now(),h=Math.max(0,Math.floor(ms/3600000)),d=Math.floor(h/24);return d?'あと'+d+'日'+(h%24)+'時間':'あと'+Math.max(1,h)+'時間'};
+  function drawWeek(id,from,shake){
+    const w=weekNow(),el=$(id),n=Math.min(WGOAL,w.n),a=from==null?n:Math.min(WGOAL,from);
+    el.className='wch'+(w.got?' done':'');
+    el.innerHTML='<div class="wtop"><span>🐾 今週のチャレンジ：'+WGOAL+'面クリア</span><span class="wleft">⏱ '+weekLeft()+'</span></div><div class="wrow"><div class="wbar"><div class="wfill"></div><span class="wnum"></span></div><span class="wgift">'+(w.got?'✅':'🎁')+'</span></div>';
+    const f=el.querySelector('.wfill');f.style.width=(a/WGOAL*100)+'%';el.querySelector('.wnum').textContent=(w.got?'達成！ ':'')+n+' / '+WGOAL;
+    if(a!==n)requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.width=(n/WGOAL*100)+'%'}));
+    if(shake)el.querySelector('.wgift').classList.add('shake');
+  }
+  let weekGift=false,lastWeekFrom=null;
+  function openWeekGift(done){
+    weekGift=false;prog.total+=WPT;store();$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点';postScore();
+    const lbl=$('scoreLbl');lbl.classList.remove('bump');void lbl.offsetWidth;lbl.classList.add('bump');
+    say('🎁 今週のチャレンジ達成！ +'+WPT.toLocaleString()+'点','win');drawWeek('wchMain');
+    giftPop('🎁 +'+WPT.toLocaleString()+'点！');sfx('card');if(done)setTimeout(done,1300);
+  }
+  setInterval(()=>{if($('wchMain').querySelector('.wleft'))$('wchMain').querySelector('.wleft').textContent='⏱ '+weekLeft()},60000);
+  // 12/1 イノくん・ノンちゃんのおさんぽ：クリア5面ごとに次の場所へ。着くとその場所にいる2匹の絵が1枚もらえる（spots/s1〜s8、ユーザーがGeminiで作った絵）。月の川まで行ったら、またおうちから
+  const SPOTS=[['🏠','おうち'],['🌳','公園'],['🌷','お花畑'],['🌊','海'],['🌸','桜並木'],['🌻','ひまわり畑'],['🍁','紅葉の道'],['⛄','雪の道'],['🌙','月の川']],WSTEP=5;
+  const walkN=()=>prog.walk||0,legs=SPOTS.length-1;
+  const walkPos=n=>{const lap=Math.floor(n/(WSTEP*legs)),r=n%(WSTEP*legs);return{lap,leg:Math.floor(r/WSTEP),step:r%WSTEP}};
+  const photosGot=()=>Math.min(legs,Math.floor(walkN()/WSTEP));
+  const spotX=i=>4+i*(92/legs);
+  function drawWalk(from){
+    const n=walkN(),P=walkPos(n),el=$('walk'),got=photosGot(),A=walkPos(from==null?n:from);
+    const xOf=q=>spotX(q.leg)+(q.step/WSTEP)*(92/legs);
+    const nx=SPOTS[P.leg+1],left=WSTEP-P.step;
+    el.innerHTML='<div class="wtt"><span>🐾 イノくんとノンちゃんのおさんぽ</span><button class="btn" id="albumOpen" style="flex:0 0 auto;padding:4px 10px;font-size:.8rem">📷 アルバム '+got+' / '+legs+'</button></div>'
+      +'<div class="road"><div class="line"></div>'+SPOTS.map((sp,i)=>'<span class="spot'+(i===0||i<=got||P.lap>0?' got':'')+'" style="left:'+spotX(i)+'%" title="'+sp[1]+'">'+sp[0]+'</span>').join('')
+      +'<div class="pair" style="left:'+xOf(A)+'%"><svg viewBox="0 0 40 40"><use href="#dog"/></svg><svg viewBox="0 0 40 40" style="--fur:var(--cream)"><use href="#dog"/></svg></div></div>'
+      +'<p class="wnext">つぎは '+nx[0]+' '+nx[1]+' まで、あと '+left+' 面'+(P.lap?'（'+(P.lap+1)+'周目）':'')+'</p>';
+    if(from!=null&&from!==n){const pr=el.querySelector('.pair');requestAnimationFrame(()=>requestAnimationFrame(()=>{pr.style.left=xOf(P)+'%'}))}
+    $('albumOpen').onclick=()=>openAlbum();
+  }
+  function openAlbum(){
+    const got=photosGot(),al=$('album');al.textContent='';$('phtitle').textContent='おさんぽアルバム '+got+' / '+legs;
+    for(let i=1;i<=legs;i++){const b=document.createElement('button');
+      if(i<=got){const im=document.createElement('img');im.src='spots/s'+i+'.jpg';im.alt=SPOTS[i][1]+'の絵';b.appendChild(im);b.onclick=()=>showPhoto(i)}
+      else{b.textContent=SPOTS[i][0];b.onclick=()=>{$('phmsg').textContent=SPOTS[i][1]+'に着くともらえるよ'}}
+      al.appendChild(b)}
+    al.hidden=false;$('phone').hidden=true;$('phback').hidden=true;$('phmsg').textContent=got?'絵をおすと大きく見られます':'5面クリアするごとに、つぎの場所に着いて絵がもらえるよ';
+    $('phmodal').classList.remove('arrive');$('phmodal').hidden=false;phDone=null;
+  }
+  function showPhoto(i){$('album').hidden=true;$('phone').hidden=false;$('phimg').src='spots/s'+i+'.jpg';$('phimg').alt=SPOTS[i][1]+'の絵';$('phmsg').textContent=SPOTS[i][0]+' '+SPOTS[i][1]+'で';$('phback').hidden=false}
+  let phDone=null,walkArrive=0,lastWalkFrom=null;
+  function showArrive(done){   // 着いた！ その場所の絵が1枚もらえる
+    const i=walkArrive;walkArrive=0;phDone=done||null;
+    $('phtitle').textContent=SPOTS[i][0]+' '+SPOTS[i][1]+'に着いたワン！';
+    $('album').hidden=true;$('phone').hidden=false;$('phimg').src='spots/s'+i+'.jpg';$('phimg').alt=SPOTS[i][1]+'の絵';
+    $('phmsg').textContent=i===legs?'🌙 月の川まで来たよ！ 絵が全部そろったワン':'🎨 絵がとどいたワン！ アルバムに入れたよ（'+i+' / '+legs+'）';
+    $('phback').hidden=true;$('phmodal').classList.add('arrive');$('phmodal').hidden=false;sfx('card');
+  }
   const scoreOf=(N,sec,p)=>Math.max(10,N*N*10+Math.max(0,Math.round((N*N*8-sec)*2))-p);
 
   function build(){
@@ -463,31 +643,50 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       b.classList.toggle('miss',t===1&&!puz.giv[i]&&!puz.sol[i]);
     });
     // 11/29 色のエリアがうまったら音とキラッ
-    const doneNow=new Set();
-    for(let k=0;k<puz.N;k++){const cs=[];puz.reg.forEach((v,j)=>{if(v===k)cs.push(j)});
-      if(cs.every(j=>grid[j])&&cs.some(j=>grid[j]===1&&puz.sol[j]))doneNow.add(k)}
+    // 12/1 たて・よこの列を × とポメでぜんぶうめたときも、音とひとこと
+    const doneNow=new Map(),Nn=puz.N;
+    for(let k=0;k<Nn;k++){const cs=[];puz.reg.forEach((v,j)=>{if(v===k)cs.push(j)});
+      if(cs.every(j=>grid[j])&&cs.some(j=>grid[j]===1&&puz.sol[j]))doneNow.set('a'+k,cs)}
+    const lineOk=cs=>cs.every(j=>puz.sol[j]?grid[j]===1:grid[j]===3);
+    for(let r=0;r<Nn;r++){const cs=[...Array(Nn)].map((_,c)=>r*Nn+c);if(lineOk(cs))doneNow.set('r'+r,cs)}
+    for(let c=0;c<Nn;c++){const cs=[...Array(Nn)].map((_,r)=>r*Nn+c);if(lineOk(cs))doneNow.set('c'+c,cs)}
     if(doneReg===null)doneReg=doneNow;
-    else{const fresh=[...doneNow].filter(k=>!doneReg.has(k));doneReg=doneNow;
-      if(fresh.length&&!grid.every((v,i)=>(v===1?1:0)===puz.sol[i])){sfx('area');
-        cells.forEach((b,j)=>{if(fresh.includes(puz.reg[j])&&grid[j]===1){const d=b.querySelector('.dog');if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}}})}}   // 光らせずに、そのエリアのポメがぴょんとはねる
+    else{const fresh=[...doneNow.keys()].filter(k=>!doneReg.has(k));doneReg=doneNow;
+      if(fresh.length&&!grid.every((v,i)=>(v===1?1:0)===puz.sol[i])){
+        const area=fresh.some(k=>k[0]==='a'),js=new Set();fresh.forEach(k=>doneNow.get(k).forEach(j=>js.add(j)));
+        sfx(area||fresh.length>1?'area':'line');
+        cheer(area?bag('cheerA',['おみごと！','ワンダフル！','すばらしい！','かんぺき！','さすが！','天才ポメ！']):bag('cheerL',['いいね！','ナイス！','その調子！','やったね！','いい感じ！','スッキリ！']),fresh.length,[...js]);
+        if(area)cells.forEach((b,j)=>{if(fresh.includes('a'+puz.reg[j])&&grid[j]===1){const d=b.querySelector('.dog');if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}}})}}   // 光らせずに、そのエリアのポメがぴょんとはねる
     if(!won&&grid.every((v,i)=>(v===1?1:0)===puz.sol[i]))finish();
     board.classList.toggle('won',won);
   }
 
+  // 12/1 できたところの上に、ほめる言葉が1回ぽんと出て消える（声は使わない）
+  function cheer(word,n,js){
+    const rs=js.map(j=>cells[j].getBoundingClientRect());if(!rs.length)return;
+    const x=rs.reduce((s,r)=>s+r.left+r.width/2,0)/rs.length,y=rs.reduce((s,r)=>s+r.top+r.height/2,0)/rs.length;
+    const e=document.createElement('div');e.className='cheer'+(n>1?' big':'');e.textContent=word+(n>1?' ×'+n:'');
+    e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300);
+  }
   function finish(){
     won=true;setTimeout(()=>{paint();cells.forEach((b,j)=>{if(puz.sol[j]){const d=b.querySelector('.dog');if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}}})},0);   // クリアしたら全員にこっ
     const bonusOk=isBonus(prog.stage)&&elapsed<=limitOf(puz.N);
     const pts=scoreOf(puz.N,elapsed,pen)*(bonusOk?2:1);
     const st0=prog.stage;
-    prog.total+=pts;prog.stage+=1;prog.grid=null;prog.elapsed=0;prog.pen=0;store();
+    const k=prog.streak||{n:0,best:0,last:''},newDay=k.last!==today();
+    if(newDay){k.n=k.last===yday()?k.n+1:1;k.last=today();k.best=Math.max(k.best||0,k.n);prog.streak=k}
+    const wk=weekNow(),wFrom=wk.n;wk.n+=1;if(wk.n>=WGOAL&&!wk.got){wk.got=true;weekGift=true}prog.week=wk;lastWeekFrom=wFrom;
+    const wFrom0=walkN();prog.walk=wFrom0+1;lastWalkFrom=wFrom0;{const P=walkPos(prog.walk);if(P.step===0&&P.lap===0)walkArrive=P.leg||legs}
+    prog.total+=pts;prog.stage+=1;prog.grid=null;prog.elapsed=0;prog.pen=0;store();drawWeek('wchMain');drawWalk(wFrom0);
+    if(newDay)streakPop(k.n);
     fanfare();cells.forEach(b=>{if(puz.sol[cells.indexOf(b)]){const d=b.querySelector('.dog');if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}}});
     say((bonusOk?'ボーナス成功！ 点数2倍　':'クリア！ ')+fmt(elapsed)+'　+'+pts.toLocaleString()+'点','win');
     flyPoints(pts,prog.total-pts,prog.total);   // 12/1 点数が合計のところへ飛んでいく
-    setTimeout(()=>showPodium(prog.total-pts,prog.total),1900);   // 12/1 そのあと表彰台
+    {const a=prog.total-pts,b=prog.total;setTimeout(()=>newDay?showStreakView(true,()=>showPodium(a,b)):showPodium(a,b),1900)}   // 12/1 そのあと（その日はじめてならストリークの画面→）表彰台
     $('next').disabled=false;
+    lastClear={st:st0,sec:Math.round(elapsed)};
     const best=(prog.times||{})[st0];if(!best||elapsed<best){prog.times=Object.assign({},prog.times,{[st0]:Math.round(elapsed)});store()}
     postScore();
-    quietCard();
     compare(st0,Math.round(elapsed));
   }
   // 12/1 クリアの演出：もらった点数が「合計」へ飛んでいって、合計がカウントアップする
@@ -503,16 +702,28 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
         lbl.textContent='合計 '+v.toLocaleString()+'点';if(k<1)requestAnimationFrame(step)})(t0)},1750);
   }
   // 12/1 表彰台：ランキングの上位3人と、自分の順位が上がる動き（ランキングが使えるときだけ。?demo=1 は確認用の見本データ）
-  // 12/1 コンピューターのライバル犬（名前の前に🐶。本物の人のふりはしない）。クリアしたステージ数に合わせて点数がふえる
-  const RIVALS=[['ノンちゃん',1.0],['イノくん',1.5],['もも',1.3],['こむぎ',1.9],['あずき',2.6],['ココ',3.3],['マロン',4.1],['ソラ',5.0],['ハチ',6.0],['チョコ',7.2]];
+  // 12/1 コンピューターのライバル犬（一覧では名前の前に色つきの犬マーク。本物の人のふりはしない。色は白・ベージュ・茶）。クリアしたステージ数に合わせて点数がふえる
+  const W='#ffffff',C='#f3d9a8',B='#b07a4f';
+  const RIVALS=[['ノンちゃん',1.0,C],['イノくん',1.5,W],['もも',1.3,C],['こむぎ',1.9,C],['あずき',2.6,B],['ココ',3.3,B],['マロン',4.1,B],['ソラ',5.0,W],['ハチ',6.0,W],['チョコ',7.2,B]];
+  function rivalSec(k,name,s){let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))|0;const N=sizeOf(s),r=((Math.imul(h^(s*2654435761),2246822519)>>>0)%1000)/1000;return N*N*k*(0.7+r*0.6)}
   function rivalTotal(k,name,cleared){
-    let t=0,h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))|0;
-    for(let s=1;s<=cleared;s++){const N=sizeOf(s),r=((Math.imul(h^(s*2654435761),2246822519)>>>0)%1000)/1000,sec=N*N*k*(0.7+r*0.6);t+=scoreOf(N,sec,0)*(isBonus(s)&&sec<=limitOf(N)?2:1)}
+    let t=0;
+    for(let s=1;s<=cleared;s++){const N=sizeOf(s),sec=rivalSec(k,name,s);t+=scoreOf(N,sec,0)*(isBonus(s)&&sec<=limitOf(N)?2:1)}
     return t;
+  }
+  // 12/1 「○%に勝利！」：本物のプレイヤーのタイムがあればそれとくらべる。なければライバル犬とくらべる（本物の人とは書かない）
+  let lastClear=null;
+  function winLine(){
+    const el=$('pwin');el.innerHTML='';if(!lastClear)return;const {st,sec}=lastClear;
+    const others=db?allDocs.filter(d=>d.id!==myId).map(d=>Number(((d.data()||{}).times||{})[st])).filter(v=>v>0):[];
+    if(others.length){const w=others.filter(v=>v>sec).length;
+      el.innerHTML=w?'プレイヤーの <b>'+(Math.round(w/others.length*1000)/10)+'%</b> に勝利！':'つぎはもっと速くいけるワン！';return}
+    const w=RIVALS.filter(([nm,k])=>rivalSec(k,nm,st)>sec).length;
+    el.innerHTML=w?'ライバル犬 '+RIVALS.length+'匹中 <b>'+w+'匹</b> に勝利！':'つぎはもっと速くいけるワン！';
   }
   function rankRows(cleared){
     const real=db&&allDocs.length?allDocs.filter(d=>d.id!==myId).map(d=>{const v=d.data()||{};return{nick:String(v.nick||'？').slice(0,12),total:Number(v.total)||0}}):[];
-    return real.concat(RIVALS.map(([nm,k])=>({nick:'🐶'+nm,total:rivalTotal(k,nm,cleared)})));
+    return real.concat(RIVALS.map(([nm,k,fur])=>({nick:nm,fur,rival:true,total:rivalTotal(k,nm,cleared)})));
   }
   function showPodium(oldT,newT){
     const cNew=prog.stage-1,cOld=cNew-1;
@@ -521,103 +732,50 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     const oldOrd=order(oldT,cOld),newOrd=order(newT,cNew);
     const oldIdx=oldOrd.findIndex(r=>r.me),newIdx=newOrd.findIndex(r=>r.me),up=oldIdx-newIdx;
     // 表彰台（2位・1位・3位の順に並べる）
+    // 12/1 ランキングの犬は白・ベージュ・茶の3色（名前ごとにいつも同じ色）
+    const FUR=['#ffffff','#f3d9a8','#b07a4f'],furOf=r=>{if(!r)return FUR[0];if(r.fur)return r.fur;let h=0;for(const ch of String(r.nick||''))h=(h*31+ch.codePointAt(0))>>>0;return FUR[h%3]};
     const pod=$('podium');pod.textContent='';
     [1,0,2].forEach(k=>{const r=newOrd[k],d=document.createElement('div');d.className='pod p'+(k+1)+(r?(r.me?' me':''):' empty');
-      d.innerHTML='<svg viewBox="0 0 40 40"><use href="#'+(r&&r.me?'dogSmile':'dog')+'"/></svg><span class="nm"></span><span class="ppt"></span><div class="blk">'+(k+1)+'</div>';
+      d.innerHTML='<svg viewBox="0 0 40 40" style="--fur:'+furOf(r)+'"><use href="#'+(r&&r.me?'dogSmile':'dog')+'"/></svg><span class="nm"></span><span class="ppt"></span><div class="blk">'+(k+1)+'</div>';
       d.querySelector('.nm').textContent=r?r.nick:'---';d.querySelector('.ppt').textContent=r?r.total.toLocaleString()+'点':'';pod.appendChild(d)});
     // 12/1 ひとことは、場面ごとにいくつかの中からランダム（ポメらしく）
-    const R=newIdx+1,pick=a=>a[Math.floor(Math.random()*a.length)];
-    // 12/1 もっとほめる・大げさに
-    const T=['新犬類登場！','ポメ界の伝説！','IQ測定不能！','歴史がうごいた！','天才あらわる！','地球がざわついてる！','パズルの神降臨！','もはやポメの域をこえた！'],t=()=>pick(T);
-    $('pup').textContent=up>0?(R===1?pick(['👑 '+t()+' ついに頂点！ 全ポメがひれふしたワン！','🏆 '+up+'人ごぼうぬきで1位！ 教科書にのるレベル！','👑 '+t()+' 世界の1位はあなただワン！'])
-      :R<=3?pick(['🐾 '+t()+' 表彰台の'+R+'位にのったワン！','✨ '+up+'人をまとめてごぼうぬき！ '+t(),'🎉 '+R+'位にランクイン！ '+t()+' ポメも大さわぎ！'])
-      :pick(['🐾 '+t()+' '+up+'人ごぼうぬきで'+R+'位！','💨 '+up+'人を一気においこして'+R+'位！ '+t(),'🚀 '+R+'位までロケットジャンプ！ '+t()]))
-      :(R===1?pick(['👑 1位をまもりぬいた！ '+t()+' だれもおいつけない！','🏆 '+t()+' 王座はゆるがないワン！']):pick(['🐾 '+R+'位キープ！ '+t()+' 伝説はここからだワン！','🐶 つぎの'+(R-1)+'位まで、あと'+(newOrd[newIdx-1].total-newT+1).toLocaleString()+'点！ 新犬類のあなたなら楽勝！']));
+    // 12/1 同じ言葉をしつこく出さない: 全部ひととおり出るまで同じものは出さない（ページを開きなおしても続きから）
+    const R=newIdx+1;
+    const pick=bag;
+    // 12/1 もっとほめる・大げさに（文の中の＊にほめ言葉が1つ入る）
+    const T=['新犬類登場！','ポメ界の伝説！','IQ測定不能！','歴史がうごいた！','天才あらわる！','地球がざわついてる！','パズルの神降臨！','もはやポメの域をこえた！'];
+    const msg=up>0?(R===1?pick('up1',['👑 ＊ ついに頂点！ 全ポメがひれふしたワン！','🏆 '+up+'人ごぼうぬきで1位！ 教科書にのるレベル！','👑 ＊ 世界の1位はあなただワン！'])
+      :R<=3?pick('up3',['🐾 ＊ 表彰台の'+R+'位にのったワン！','✨ '+up+'人をまとめてごぼうぬき！ ＊','🎉 '+R+'位にランクイン！ ＊ ポメも大さわぎ！'])
+      :pick('up',['🐾 ＊ '+up+'人ごぼうぬきで'+R+'位！','💨 '+up+'人を一気においこして'+R+'位！ ＊','🚀 '+R+'位までロケットジャンプ！ ＊']))
+      :(R===1?pick('keep1',['👑 1位をまもりぬいた！ ＊ だれもおいつけない！','🏆 ＊ 王座はゆるがないワン！','🥇 今日も1位！ ポメたちが拍手してるワン！','👑 ＊ 1位の席はあなたのものだワン！','🏰 1位の城はびくともしないワン！'])
+        :(()=>{const P=R-1,g=(newOrd[newIdx-1].total-newT+1).toLocaleString();
+          return pick('keep',['🐾 '+R+'位キープ！ ＊ 伝説はここからだワン！','🐶 つぎの'+P+'位まで、あと'+g+'点！ あなたなら楽勝！','💪 '+R+'位をがっちりキープ！ ＊','🎯 あと'+g+'点で'+P+'位！ つぎで追いぬけるかも！','🐕 ＊ '+R+'位の席はゆずらないワン！','🔥 '+P+'位の犬が、あなたの足音にふるえてるワン！','🍖 '+R+'位キープ！ ポメたちもおうえんしてるワン！','⭐ '+P+'位まであと'+g+'点！ ＊'])})());
+    $('pup').textContent=msg.includes('＊')?msg.replace('＊',pick('word',T)):msg;
     // 下の一覧（自分のまわり7人）。自分の行が前の順位から今の順位へ動く
     const s=Math.max(0,Math.min(newIdx-3,newOrd.length-7)),rows=newOrd.slice(s,s+7);
     const ol=$('plist');ol.textContent='';
     rows.forEach((r,j)=>{const li=document.createElement('li');if(r.me)li.className='me';
-      li.innerHTML='<span class="no">'+(s+j+1)+'位</span><span></span><span>'+r.total.toLocaleString()+'点</span>';li.children[1].textContent=r.nick;ol.appendChild(li)});
+      li.innerHTML='<span class="no">'+(s+j+1)+'位</span><span></span><span>'+r.total.toLocaleString()+'点</span>';li.children[1].textContent=r.nick;if(r.rival)li.children[1].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 40 40" class="ldog" style="--fur:'+r.fur+'"><use href="#dog"/></svg>');ol.appendChild(li)});
     {const pu=$('pup');pu.classList.remove('pop');void pu.offsetWidth;pu.classList.add('pop')}
-    $('pmodal').hidden=false;
+    winLine();drawWeek('wchPod',lastWeekFrom,weekGift);lastWeekFrom=null;$('pmodal').hidden=false;
     if(up>0){const lis=[...ol.children],h=lis[0].getBoundingClientRect().height+4,nd=newIdx-s,od=Math.min(oldIdx-s,rows.length);
       lis.forEach((li,j)=>{let y=0;if(j===nd)y=(od-nd)*h;else if(j>nd&&j<=od)y=-h;if(!y)return;
         li.style.transform='translateY('+y+'px)';li.style.transition='none';
         requestAnimationFrame(()=>requestAnimationFrame(()=>{li.style.transition='transform .9s cubic-bezier(.2,.8,.2,1) .35s';li.style.transform=''}))});}
   }
-  if(/[?&]demo=1/.test(location.search))window.pnDemo=(pts,from)=>{const f=from==null?prog.total:from;flyPoints(pts,f,f+pts);setTimeout(()=>showPodium(f,f+pts),1900);
+  if(/[?&]demo=1/.test(location.search))window.pnLine=r=>{const N=puz.N;for(let c=0;c<N;c++){const j=r*N+c;if(!puz.giv[j])grid[j]=puz.sol[j]?1:3}paint()};   // 確認用：その行を正しくうめる
+  if(/[?&]demo=1/.test(location.search))window.pnWeek=(n,gift)=>{prog.week={id:dayStr(weekStart()),n,got:!!gift};lastWeekFrom=Math.max(0,n-1);weekGift=!!gift};   // 確認用（保存しない）
+  if(/[?&]demo=1/.test(location.search))window.pnWalk=n=>{const f=walkN();prog.walk=n;const P=walkPos(n);if(P.step===0&&P.lap===0&&n>0)walkArrive=P.leg||legs;drawWalk(f)};   // 確認用（保存しない）
+  if(/[?&]demo=1/.test(location.search))window.pnDemo=(pts,from,sec)=>{const f=from==null?prog.total:from;lastClear={st:prog.stage,sec:sec==null?90:sec};flyPoints(pts,f,f+pts);setTimeout(()=>showPodium(f,f+pts),1900);
     $('pclose').addEventListener('click',()=>{$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点'},{once:true})};   // 確認用（点数は保存しない。とじると本当の合計に戻す）
-  $('pclose').addEventListener('click',()=>{$('pmodal').hidden=true});
-  $('pnext').addEventListener('click',()=>{$('pmodal').hidden=true;$('next').click()});
-  function quietCard(){ // じゃまにならないように、カードはボタンに入るだけ
-    const k=pickCard(),fresh=!got.includes(k);
-    if(fresh){got.push(k);saveGot()}
-    albumLbl();
-    if(fresh)setTimeout(()=>sfx('card'),1400);
-    const b=$('albumBtn');b.textContent+=fresh?'　🎴 新しいカード！':'　🎴 '+CARDS[k][1];
-    b.classList.remove('newcard');void b.offsetWidth;b.classList.add('newcard');
+  function afterPodium(done){   // 表彰台のあと：今週のチャレンジのプレゼント → おさんぽで着いた場所の絵 → （つぎのステージ）
+    const q=[];if(weekGift)q.push(openWeekGift);if(walkArrive)q.push(showArrive);
+    (function run(){const f=q.shift();if(f)f(run);else if(done)done()})();
   }
-
-  // ===== ポメカード =====
-  const CARDS=[
-    ['01_hitoyasumi','ひとやすみ','大きな流れにまかせて、ひとやすみしよう。いい流れは、ちゃんとこちらに向かっているよ。'],
-    ['02_osanpo','おさんぽ','気分を変えたいときは、外の空気をすってみよう。いいアイデアがふっとうかぶよ。'],
-    ['03_daijoubu_c','だいじょうぶ','心配なことは、思っているより小さいかもしれないよ。深呼吸して「だいじょうぶ」と言ってみよう。'],
-    ['04_nakayoshi','なかよし','家族も、まわりの人も、地球も、みんなひとつにつながっているよ。あなたはひとりじゃないよ。'],
-    ['05_gohoubi','ごほうび','ここまでがんばった自分を、ほめてあげよう。それが、いちばんのごほうびだよ。'],
-    ['06_shippo','しっぽふりふり','かなえたい夢を思いうかべて、しっぽをふるみたいにワクワクしてみよう。そのワクワクが、夢を引きよせる力になるよ。'],
-    ['07_ohisama','おひさま','おひさまみたいに、だれかを明るくしてみよう。だれかのためにしたことは、自分にかえってくるよ。'],
-    ['08_otsuki','おつきさま','だれも見ていないところで、いいことを1つしよう。おつきさまは、ちゃんと見ているよ。'],
-    ['09_ippo','はじめのいっぽ','やりたいことを、今日ひとつだけ始めてみよう。小さな一歩でだいじょうぶ。'],
-    ['10_chotto','ちょっとまって','あわてて決めなくていいよ。ひと晩ねかせて、最後は自分の直感を大切にしよう。'],
-    ['11_gyutto','ぎゅっ','そばにいてくれる人に「ありがとう」を伝えよう。言葉にすると、心がつながるよ。'],
-    ['12_hoshi','ほしにねがいを','未来は砂時計のように、上から流れてくるよ。だから、ねがいごとは日付を入れて、完了形で言おう。紙に書くのもいいよ。'],
-  ];
-  const CKEY='pome-cards';let got=[];
-  try{got=JSON.parse(localStorage.getItem(CKEY)||'[]')}catch(e){}
-  const saveGot=()=>{try{localStorage.setItem(CKEY,JSON.stringify(got))}catch(e){}};
-  const albumLbl=()=>{$('albumBtn').textContent='ポメカード '+got.length+' / '+CARDS.length};
-  function pickCard(){ // まだ持っていないカードは4倍出やすい
-    const w=CARDS.map((_,i)=>got.includes(i)?1:4);let r=Math.random()*w.reduce((a,b)=>a+b);
-    for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0;
-  }
-  function showCard(){
-    const k=pickCard(),c=CARDS[k],fresh=!got.includes(k);
-    $('cfront').src='cards/'+c[0]+'.jpg';$('cfront').alt=c[1];
-    $('cflip').classList.remove('open');$('cmsg').textContent='';$('cclose').hidden=true;
-    $('ctitle').textContent='クリアのごほうび！ カードをめくってね';
-    $('cmodal').hidden=false;
-    $('cflip').onclick=()=>{
-      if($('cflip').classList.contains('open'))return;
-      $('cflip').classList.add('open');good();
-      if(fresh){got.push(k);saveGot();albumLbl()}
-      setTimeout(()=>{
-        $('ctitle').textContent=fresh?(got.length===CARDS.length?'12枚ぜんぶそろったよ！':'新しいカード！ '+got.length+' / '+CARDS.length):'もう持っているカード';
-        $('cmsg').textContent=c[2];$('cclose').hidden=false;
-      },650);
-    };
-  }
-  $('cclose').addEventListener('click',()=>{$('cmodal').hidden=true});
-  $('albumBtn').addEventListener('click',()=>{
-    $('agrid').innerHTML='';$('amsg').textContent='カードをおすと、メッセージが読めます';
-    $('agrid').hidden=false;$('aone').hidden=true;$('aback').hidden=true;
-    CARDS.forEach((c,i)=>{
-      const b=document.createElement('button');b.className='athumb';
-      const img=document.createElement('img');img.src='cards/'+(got.includes(i)?c[0]:'00_ura')+'.jpg';img.alt=got.includes(i)?c[1]:'まだ';
-      b.appendChild(img);
-      b.onclick=()=>{
-        if(!got.includes(i)){$('amsg').textContent='まだ持っていないカード。ステージをクリアすると引けるよ';return}
-        // 1枚だけ大きく見せる（ほかのカードはかくす）
-        $('agrid').hidden=true;$('aone').hidden=false;$('aimg').src='cards/'+c[0]+'.jpg';$('aimg').alt=c[1];
-        $('amsg').textContent=c[2];$('aback').hidden=false;
-      };
-      $('agrid').appendChild(b);
-    });
-    $('amodal').hidden=false;
-  });
-  $('aclose').addEventListener('click',()=>{$('amodal').hidden=true});
-  $('aback').addEventListener('click',()=>{$('agrid').hidden=false;$('aone').hidden=true;$('aback').hidden=true;$('amsg').textContent='カードをおすと、メッセージが読めます'});
-  albumLbl();
+  $('phclose').addEventListener('click',()=>{$('phmodal').hidden=true;if(phDone){const f=phDone;phDone=null;f()}});
+  $('phback').addEventListener('click',()=>openAlbum());
+  $('pclose').addEventListener('click',()=>{$('pmodal').hidden=true;afterPodium()});
+  $('pnext').addEventListener('click',()=>{$('pmodal').hidden=true;afterPodium(()=>$('next').click())});
 
   let AC=null;
   function good(){   // あたったときの音（低めのやさしい2音。高いベルの音は使わない）
@@ -639,6 +797,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       else if(kind==='miss'){tone(165,0,.22,.12,'sine');tone(147,.1,.25,.1,'sine')}
       else if(kind==='hint'){tone(294,0,.15,.1);tone(392,.1,.2,.1)}
       else if(kind==='start'){tone(262,0,.12,.08);tone(330,.09,.12,.08);tone(392,.18,.2,.08)}
+      else if(kind==='line'){tone(294,0,.1,.08);tone(392,.07,.18,.08)}   // 12/1 列がうまった音（エリアより小さく）
       else if(kind==='area'){tone(392,0,.14,.1);tone(523,.08,.14,.1);tone(659,.16,.28,.1)}
       else if(kind==='card'){tone(392,0,.18,.1);tone(494,.12,.18,.1);tone(587,.24,.3,.1)}
     }catch(e){}
@@ -722,10 +881,9 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
   $('skip').addEventListener('click',()=>{if(!puz||won)return;won=true;prog.stage+=1;prog.grid=null;prog.elapsed=0;prog.pen=0;store();start(false)});
   $('check').addEventListener('click',()=>{
     if(!puz||won)return;
-    pen+=20;save();
     const wrong=cells.filter((b,i)=>grid[i]===1&&!puz.sol[i]);
     wrong.forEach(shake);
-    say(wrong.length?'ちがうポメが '+wrong.length+' 匹います（−20点）':'いまのところ、まちがいはありません（−20点）');
+    say(wrong.length?'ちがうポメが '+wrong.length+' 匹います':'いまのところ、まちがいはありません');
   });
   const CN=['ピンク','青','緑','黄色','紫','水色','オレンジ','グレー','赤むらさき'];
   const gname=g=>g.t==='r'?'上から'+(g.i+1)+'行目':g.t==='c'?'左から'+(g.i+1)+'列目':CN[g.i]+'のエリア';
@@ -746,7 +904,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     for(let k=0;k<N;k++)groups.push({t:'k',i:k,cells:reg.map((v,i)=>v===k?i:-1).filter(i=>i>=0)});
     const live=groups.filter(g=>!g.cells.some(j=>grid[j]===1));
     const openOf=g=>g.cells.filter(j=>grid[j]!==1&&!blocked(j));
-    const show=(gs,tg,text)=>{pen+=100;save();gs.forEach(j=>cells[j].classList.add('hl'));tg.forEach(j=>cells[j].classList.add('tgt'));say(text+'（−100点）')};
+    const show=(gs,tg,text)=>{gs.forEach(j=>cells[j].classList.add('hl'));tg.forEach(j=>cells[j].classList.add('tgt'));say(text)};
     // 1) 置ける場所が1つだけ
     for(const g of live){const o=openOf(g);if(o.length===1){
       show(g.cells,o,gname(g)+'を見てください。ポメを置けるのは、光っているマスだけです。ほかのマスは、×がついているか、もう置いたポメと同じ行・列・色か、となりだからです。');return}}
@@ -771,8 +929,8 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     const todo=[];for(let i=0;i<grid.length;i++)if(puz.sol[i]&&grid[i]!==1)todo.push(i);
     if(!todo.length)return;
     const i=todo[Math.floor(Math.random()*todo.length)];
-    hist.push([[i,grid[i]]]);grid[i]=1;pen+=100;
-    say('ポメを1匹置きました（−100点）');paint();save();shake(cells[i]);
+    hist.push([[i,grid[i]]]);grid[i]=1;
+    say('ポメを1匹置きました');paint();save();shake(cells[i]);
   });
 
   let drag=null;
@@ -861,7 +1019,12 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     }
   })();
 
-  start(true);
+  start(true);drawWeek('wchMain');drawWalk();
+  // 12/1 はじめの画面。スタートをおすまで時計は止まったまま
+  if(prog.stage>1||prog.total>0){$('tinfo').textContent='ステージ '+prog.stage+'・合計 '+prog.total.toLocaleString()+'点'+(streakNow()?'・🐾 '+streakNow()+'日連続':'');$('tstart').textContent='つづきから'}
+  else $('tinfo').textContent='ポメをならべるパズル';
+  $('tstart').addEventListener('click',()=>{$('title').hidden=true;lastTick=Date.now();sfx('start')});
+  $('tstart').focus();
 })();
 
 </script>
