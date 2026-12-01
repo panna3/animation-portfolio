@@ -94,6 +94,28 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 .stagebar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800}
 .chip{background:var(--card);border-radius:999px;padding:6px 14px;box-shadow:0 0 0 2px var(--line) inset}
 .chip.score{color:var(--accent)}
+/* 12/1 クリアの演出：点数が合計へ飛ぶ・表彰台・順位が上がる */
+.fly{position:fixed;z-index:60;font-weight:900;font-size:1.7rem;color:var(--accent);pointer-events:none;text-shadow:0 2px 0 var(--card),0 0 10px var(--card);transform:translate(-50%,-50%) scale(.6);opacity:0;transition:left .85s cubic-bezier(.5,-.25,.6,1),top .85s cubic-bezier(.5,-.25,.6,1),transform .85s,opacity .25s}
+.chip.score.bump{animation:bump .45s ease}
+@keyframes bump{40%{transform:scale(1.22)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;margin-top:6px}
+.pod{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pod svg{width:44px;height:44px}
+.pod .nm{font-size:.8rem;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .ppt{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;justify-content:center;padding-top:6px;font-weight:900;font-size:1.2rem;color:#fff}
+.pod.p1 .blk{height:92px;background:#f0c35a}.pod.p2 .blk{height:66px;background:#b9c2cf}.pod.p3 .blk{height:48px;background:#dca783}
+.pod.empty svg,.pod.empty .nm{opacity:.25}
+.pod.me .nm{color:var(--accent)}
+.pod.me svg{animation:land .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes land{0%{transform:translateY(-60px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.plist{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:4px}
+.plist li{display:grid;grid-template-columns:3em 1fr auto;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:left;position:relative}
+.plist li.me{background:var(--accent);color:var(--accent-ink);font-weight:900;z-index:1;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.plist .no{font-weight:800}
+.pup{font-weight:900;color:var(--accent);min-height:1.4em}
+.pup.pop{animation:pupIn .6s cubic-bezier(.3,1.7,.5,1) .5s both}
+@keyframes pupIn{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}   /* 12/1 ひとことは1回だけぽんと出る（ずっと動くと読みにくい） */
 .btn[disabled]{opacity:.45;cursor:default}
 .rank{background:var(--card);border-radius:16px;padding:14px 16px;font-size:.95rem}
 .rank h2{margin:0 0 8px;font-size:1rem}
@@ -171,6 +193,15 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
       <button class="cflip" id="cflip" aria-label="カードをめくる"><span class="cin"><img class="cface cback" src="cards/00_ura.jpg" alt=""><img class="cface cfront" id="cfront" alt=""></span></button>
       <p class="cmsg" id="cmsg"></p>
       <button class="btn primary" id="cclose" hidden>とじる</button>
+    </div>
+  </div>
+  <div class="cmodal" id="pmodal" hidden>
+    <div class="cbox" role="dialog" aria-labelledby="ptitle">
+      <p class="ctitle" id="ptitle">ランキング</p>
+      <div class="podium" id="podium"></div>
+      <p class="pup" id="pup"></p>
+      <ol class="plist" id="plist"></ol>
+      <div style="display:flex;gap:8px;width:100%"><button class="btn" id="pclose">とじる</button><button class="btn primary" id="pnext">つぎのステージ</button></div>
     </div>
   </div>
   <div class="cmodal" id="amodal" hidden>
@@ -451,13 +482,73 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     prog.total+=pts;prog.stage+=1;prog.grid=null;prog.elapsed=0;prog.pen=0;store();
     fanfare();cells.forEach(b=>{if(puz.sol[cells.indexOf(b)]){const d=b.querySelector('.dog');if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}}});
     say((bonusOk?'ボーナス成功！ 点数2倍　':'クリア！ ')+fmt(elapsed)+'　+'+pts.toLocaleString()+'点','win');
-    $('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点';
+    flyPoints(pts,prog.total-pts,prog.total);   // 12/1 点数が合計のところへ飛んでいく
+    setTimeout(()=>showPodium(prog.total-pts,prog.total),1900);   // 12/1 そのあと表彰台
     $('next').disabled=false;
     const best=(prog.times||{})[st0];if(!best||elapsed<best){prog.times=Object.assign({},prog.times,{[st0]:Math.round(elapsed)});store()}
     postScore();
     quietCard();
     compare(st0,Math.round(elapsed));
   }
+  // 12/1 クリアの演出：もらった点数が「合計」へ飛んでいって、合計がカウントアップする
+  function flyPoints(pts,from,to){
+    const lbl=$('scoreLbl'),br=board.getBoundingClientRect(),lr=lbl.getBoundingClientRect();
+    const f=document.createElement('div');f.className='fly';f.textContent='+'+pts.toLocaleString()+'点';
+    f.style.left=(br.left+br.width/2)+'px';f.style.top=(br.top+br.height/2)+'px';document.body.appendChild(f);
+    setTimeout(()=>{f.style.opacity='1';f.style.transform='translate(-50%,-50%) scale(1.25)'},350);
+    setTimeout(()=>{f.style.left=(lr.left+lr.width/2)+'px';f.style.top=(lr.top+lr.height/2)+'px';f.style.transform='translate(-50%,-50%) scale(.5)'},900);
+    setTimeout(()=>{f.remove();lbl.classList.remove('bump');void lbl.offsetWidth;lbl.classList.add('bump');sfx&&sfx('area');
+      const t0=performance.now(),D=650;
+      (function step(now){const k=Math.min(1,(now-t0)/D),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));
+        lbl.textContent='合計 '+v.toLocaleString()+'点';if(k<1)requestAnimationFrame(step)})(t0)},1750);
+  }
+  // 12/1 表彰台：ランキングの上位3人と、自分の順位が上がる動き（ランキングが使えるときだけ。?demo=1 は確認用の見本データ）
+  // 12/1 コンピューターのライバル犬（名前の前に🐶。本物の人のふりはしない）。クリアしたステージ数に合わせて点数がふえる
+  const RIVALS=[['ノンちゃん',1.0],['イノくん',1.5],['もも',1.3],['こむぎ',1.9],['あずき',2.6],['ココ',3.3],['マロン',4.1],['ソラ',5.0],['ハチ',6.0],['チョコ',7.2]];
+  function rivalTotal(k,name,cleared){
+    let t=0,h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))|0;
+    for(let s=1;s<=cleared;s++){const N=sizeOf(s),r=((Math.imul(h^(s*2654435761),2246822519)>>>0)%1000)/1000,sec=N*N*k*(0.7+r*0.6);t+=scoreOf(N,sec,0)*(isBonus(s)&&sec<=limitOf(N)?2:1)}
+    return t;
+  }
+  function rankRows(cleared){
+    const real=db&&allDocs.length?allDocs.filter(d=>d.id!==myId).map(d=>{const v=d.data()||{};return{nick:String(v.nick||'？').slice(0,12),total:Number(v.total)||0}}):[];
+    return real.concat(RIVALS.map(([nm,k])=>({nick:'🐶'+nm,total:rivalTotal(k,nm,cleared)})));
+  }
+  function showPodium(oldT,newT){
+    const cNew=prog.stage-1,cOld=cNew-1;
+    const me={nick:prog.nick||'あなた',me:true};
+    const order=(t,c)=>rankRows(c).concat([Object.assign({},me,{total:t})]).sort((a,b)=>b.total-a.total||(a.me?-1:b.me?1:0));
+    const oldOrd=order(oldT,cOld),newOrd=order(newT,cNew);
+    const oldIdx=oldOrd.findIndex(r=>r.me),newIdx=newOrd.findIndex(r=>r.me),up=oldIdx-newIdx;
+    // 表彰台（2位・1位・3位の順に並べる）
+    const pod=$('podium');pod.textContent='';
+    [1,0,2].forEach(k=>{const r=newOrd[k],d=document.createElement('div');d.className='pod p'+(k+1)+(r?(r.me?' me':''):' empty');
+      d.innerHTML='<svg viewBox="0 0 40 40"><use href="#'+(r&&r.me?'dogSmile':'dog')+'"/></svg><span class="nm"></span><span class="ppt"></span><div class="blk">'+(k+1)+'</div>';
+      d.querySelector('.nm').textContent=r?r.nick:'---';d.querySelector('.ppt').textContent=r?r.total.toLocaleString()+'点':'';pod.appendChild(d)});
+    // 12/1 ひとことは、場面ごとにいくつかの中からランダム（ポメらしく）
+    const R=newIdx+1,pick=a=>a[Math.floor(Math.random()*a.length)];
+    // 12/1 もっとほめる・大げさに
+    const T=['新犬類登場！','ポメ界の伝説！','IQ測定不能！','歴史がうごいた！','天才あらわる！','地球がざわついてる！','パズルの神降臨！','もはやポメの域をこえた！'],t=()=>pick(T);
+    $('pup').textContent=up>0?(R===1?pick(['👑 '+t()+' ついに頂点！ 全ポメがひれふしたワン！','🏆 '+up+'人ごぼうぬきで1位！ 教科書にのるレベル！','👑 '+t()+' 世界の1位はあなただワン！'])
+      :R<=3?pick(['🐾 '+t()+' 表彰台の'+R+'位にのったワン！','✨ '+up+'人をまとめてごぼうぬき！ '+t(),'🎉 '+R+'位にランクイン！ '+t()+' ポメも大さわぎ！'])
+      :pick(['🐾 '+t()+' '+up+'人ごぼうぬきで'+R+'位！','💨 '+up+'人を一気においこして'+R+'位！ '+t(),'🚀 '+R+'位までロケットジャンプ！ '+t()]))
+      :(R===1?pick(['👑 1位をまもりぬいた！ '+t()+' だれもおいつけない！','🏆 '+t()+' 王座はゆるがないワン！']):pick(['🐾 '+R+'位キープ！ '+t()+' 伝説はここからだワン！','🐶 つぎの'+(R-1)+'位まで、あと'+(newOrd[newIdx-1].total-newT+1).toLocaleString()+'点！ 新犬類のあなたなら楽勝！']));
+    // 下の一覧（自分のまわり7人）。自分の行が前の順位から今の順位へ動く
+    const s=Math.max(0,Math.min(newIdx-3,newOrd.length-7)),rows=newOrd.slice(s,s+7);
+    const ol=$('plist');ol.textContent='';
+    rows.forEach((r,j)=>{const li=document.createElement('li');if(r.me)li.className='me';
+      li.innerHTML='<span class="no">'+(s+j+1)+'位</span><span></span><span>'+r.total.toLocaleString()+'点</span>';li.children[1].textContent=r.nick;ol.appendChild(li)});
+    {const pu=$('pup');pu.classList.remove('pop');void pu.offsetWidth;pu.classList.add('pop')}
+    $('pmodal').hidden=false;
+    if(up>0){const lis=[...ol.children],h=lis[0].getBoundingClientRect().height+4,nd=newIdx-s,od=Math.min(oldIdx-s,rows.length);
+      lis.forEach((li,j)=>{let y=0;if(j===nd)y=(od-nd)*h;else if(j>nd&&j<=od)y=-h;if(!y)return;
+        li.style.transform='translateY('+y+'px)';li.style.transition='none';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{li.style.transition='transform .9s cubic-bezier(.2,.8,.2,1) .35s';li.style.transform=''}))});}
+  }
+  if(/[?&]demo=1/.test(location.search))window.pnDemo=(pts,from)=>{const f=from==null?prog.total:from;flyPoints(pts,f,f+pts);setTimeout(()=>showPodium(f,f+pts),1900);
+    $('pclose').addEventListener('click',()=>{$('scoreLbl').textContent='合計 '+prog.total.toLocaleString()+'点'},{once:true})};   // 確認用（点数は保存しない。とじると本当の合計に戻す）
+  $('pclose').addEventListener('click',()=>{$('pmodal').hidden=true});
+  $('pnext').addEventListener('click',()=>{$('pmodal').hidden=true;$('next').click()});
   function quietCard(){ // じゃまにならないように、カードはボタンに入るだけ
     const k=pickCard(),fresh=!got.includes(k);
     if(fresh){got.push(k);saveGot()}
@@ -582,7 +673,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     if(nv===grid[i])return;
     hist.push([[i,grid[i]]]);grid[i]=nv;
     say('');paint();save();
-    if(nv===1){if(puz.sol[i]){smileNow.add(i);paint();setTimeout(()=>{smileNow.delete(i);if(!won)paint()},900);if(!won)good();const d=cells[i].querySelector('.dog');if(d)d.classList.add('hop')}else{sfx('miss');say('そこはちがいます')}}
+    if(nv===1){if(puz.sol[i]){smileNow.add(i);paint();setTimeout(()=>{smileNow.delete(i);if(!won)paint()},900);if(!won)good();const d=cells[i].querySelector('.dog');if(d)d.classList.add('hop')}else{sfx('miss');pen+=20;save();shake(cells[i]);say('そこはちがいます（−20点）')}}   // 12/1 ユーザー指示：ポメをまちがえて置いたら−20点
     else if(nv===3)sfx('x');else sfx('erase');
   }
 
