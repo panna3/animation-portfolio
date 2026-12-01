@@ -56,7 +56,8 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
 .levels{display:flex;gap:6px;flex-wrap:wrap}
 .seg{border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer}
 .seg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.board{display:grid;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.board{display:grid;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation;gap:5px;padding:8px;background:var(--card);border-radius:16px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.board .cell{border-radius:8px}
 .cell{aspect-ratio:1;max-width:100%;border:0;padding:0;margin:0;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;outline-offset:-3px;font:inherit}
 .cell:focus,.cell:focus-visible{outline:none}
 .cell .x{color:var(--muted);font-size:clamp(.9rem,4vw,1.3rem);font-weight:800;opacity:.7}
@@ -401,12 +402,7 @@ h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em;text-wrap:balanc
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){
       const i=r*N+c,k=puz.reg[i],b=document.createElement('button');
       b.className='cell';b.id='cell-'+i;b.style.background='var(--r'+k+')';
-      const W='var(--wall)',thick=(rr,cc)=>rr<0||cc<0||rr>=N||cc>=N||puz.reg[rr*N+cc]!==k,sh=[];
-      sh.push(thick(r-1,c)?'inset 0 3px 0 '+W:'inset 0 1px 0 var(--line)');
-      sh.push(thick(r,c-1)?'inset 3px 0 0 '+W:'inset 1px 0 0 var(--line)');
-      if(thick(r+1,c))sh.push('inset 0 -3px 0 '+W);
-      if(thick(r,c+1))sh.push('inset -3px 0 0 '+W);
-      b.style.boxShadow=sh.join(',');
+      // 12/1 線をやめて、1マスずつ角の丸いタイルにした（すき間で区切る。エリアは色で分かる）
       if(puz.giv[i])b.classList.add('given');
       b.setAttribute('aria-label',(r+1)+'行'+(c+1)+'列');
       b.addEventListener('click',e=>{if(e.detail===0)tap(i)});   // 11/30 指・マウスのタップは指を離したときに判断する（ここはキーボードのEnterだけ）
