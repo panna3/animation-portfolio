@@ -49,8 +49,8 @@ class Panna {
   resetColor() { this.col = this.defaultColor; }
   show() {
     fill(this.col);
-    stroke(this.opened ? '#8a7f6a' : 'beige');
-    strokeWeight(this.opened ? 1.5 : 1);
+    stroke('beige');
+    strokeWeight(1);
     circle(this.x - 8, this.y - 11, 7);   // left ear
     circle(this.x + 8, this.y - 11, 7);   // right ear
     circle(this.x, this.y, 25);           // face
