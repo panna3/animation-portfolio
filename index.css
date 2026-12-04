@@ -31,3 +31,15 @@ main{
     margin:24px 0 0;
     font-family:sans-serif;
 }
+
+.thumbnail{
+    max-width:300px;
+}
+.desc{
+    display:block;
+    margin-top:4px;
+    font-family:sans-serif;
+    font-size:13px;
+    line-height:1.4;
+    color:#555;
+}
